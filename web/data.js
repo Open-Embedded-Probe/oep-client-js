@@ -51,9 +51,8 @@ function build() {
     [t('Boards and pins', '対応ボードとピン'), t('Released firmware, each board\'s limits, usable pins.', '配布firmware、ボードごとの制約、利用できるピン。'), guide('boards')],
     [t('Protocol and standard interfaces', 'プロトコル・標準interface'), t('Declarations, transport, sessions and the standard functions.', '機能宣言、通信、セッションと標準の機能。'), 'https://github.com/Open-Embedded-Probe/oep-spec'],
     [t('Make or extend a probe', 'プローブを作る・拡張する'), t('The Arduino implementation, and how to add your own functions.', 'Arduino実装と、独自の機能を追加する方法。'), 'https://github.com/Open-Embedded-Probe/oep-probe-arduino'],
-    [t('Use from JavaScript', 'JavaScriptから使う'), t('The library for using OEP from the browser or Node.', 'ブラウザやNodeからOEPを利用するライブラリ。'), 'https://github.com/Open-Embedded-Probe/oep-client-js'],
+    [t('This page\'s source', 'このページのソース'), t('This page and the JavaScript OEP host it runs on.', 'このページと、ページが使うJavaScriptのOEPのhost。'), 'https://github.com/Open-Embedded-Probe/oep-client-js'],
     [t('Python, CLI, automated tests', 'Python・CLI・自動テスト'), t('Use the same probe from scripts and tests.', 'スクリプトやテストから同じプローブを使う。'), 'https://github.com/Open-Embedded-Probe/oep-client-python'],
-    [t('Capture and view waveforms', '波形の取得と表示'), t('WireSkein: capture in Python, view captured files in the browser.', 'WireSkein: Pythonで取得し、取得したファイルをブラウザで表示する。'), 'https://github.com/Open-Embedded-Probe/wireskein'],
     [t('Add your own commands', '独自のコマンドを追加する'), t('Define operations, inputs and results with SimpleInterface.', 'SimpleInterfaceで操作・入力項目・結果を定義する。'), guide('simple-interface')],
   ];
 }

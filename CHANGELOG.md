@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- (EN) The start page's documents no longer link WireSkein (its row in the table of uses stays), and the row for this repository is "This page's source", not a library for the browser or Node. The tests run against oep-client-python f891818 (0.0.66); the registry and the vectors are oep-spec 72d74e3's.
+- (JA) スタートの資料から WireSkein へのリンクを外した（用途の表の行は残す）。このリポジトリの行は、ブラウザや Node 向けのライブラリではなく「このページのソース」にした。試験は oep-client-python f891818（0.0.66）に対して行う。registry と試験ベクタは oep-spec 72d74e3 のものと同じ。
+
 - (EN) Not an npm package any more: `package.json` is private, and the npm build and publishing are gone (the dist bundle, the type declarations, the release workflow and scripts, the release checks); what reaches users is the page on GitHub Pages, and docs/publish.md says what to check before a push publishes it. Code nothing used (a few helpers, the old screens' styles) is removed. README and the design document describe the page and its code as they are.
 - (JA) npm のパッケージにはしない: `package.json` を private にし、npm 向けのビルドと公開（dist のバンドル、型定義、リリースの workflow とスクリプト、リリースの確認）を外した。利用者に届くのは GitHub Pages のページで、push で公開される前に確かめることは docs/publish.ja.md に書いた。使われていないコード（いくつかの関数、前の画面のスタイル）を消した。README と設計の文書は、今のページとコードを書く。
 
