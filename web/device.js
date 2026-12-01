@@ -1,5 +1,5 @@
 // The connected probe and everything the page does with it. Screens call these; no screen sends a request itself.
-// Loading, saving or moving between screens never scans, attaches, assigns pins or drives outputs (page.ja.md §6.3):
+// Loading, saving or moving between screens never scans, attaches, assigns pins or drives outputs (page.md §6.3):
 // only the functions named for that do, and only when a button asks.
 import * as oep from './oep-client.js';
 import { connectionChange } from './connections.js';
@@ -10,7 +10,7 @@ const usbApi = /** @type {any} */ (navigator).usb, serialApi = /** @type {any} *
 export const VERSION = oep.VERSION;
 export const browser = { usb: !!usbApi && isSecureContext, serial: !!serialApi && isSecureContext, hid: !!hidApi && isSecureContext, secure: isSecureContext };
 
-/** The web page's own memo objects: which debug wire a port's swdio / swclk are (page.ja.md §6.4). oep-if-memo §4.1: our owner name. */
+/** The web page's own memo objects: which debug wire a port's swdio / swclk are (page.md §6.4). oep-if-memo §4.1: our owner name. */
 export const WEB_OWNER = 'io.github.open-embedded-probe.web';
 const webPortName = (port) => `${WEB_OWNER}/port/${port.toLowerCase()}`;
 const OWNER = 'OEP Web';
@@ -99,7 +99,7 @@ export const openHid = () => () => oep.openWebHid(undefined, { keepSession: fals
 export async function grantedUsbProbes() { return browser.usb ? await oep.getUsbProbes() : []; }
 
 /** The transport ended by itself (the cable pulled, the probe reset or gone): the page forgets the probe and says why;
- * nothing is sent again. Connecting again reads everything afresh (page.ja.md §6.1). @param {unknown} error */
+ * nothing is sent again. Connecting again reads everything afresh (page.md §6.1). @param {unknown} error */
 function lostConnection(h, error) {
   const unit = dev.info?.unitId ?? '';
   // the probe keeps a session whose transport closed until its lease runs out (transports §3): the next connection to
@@ -272,7 +272,7 @@ export function settingsSummary() {
   const usb = itemOf('core', 'usb.transports') ? (currentValue('core', 'usb.transports') ?? '') : null;
   return { pins, passthroughs: currentPassthroughs(), wifi, usb };
 }
-/** The pass-throughs set now: [route, category, a line saying what goes there] (page.ja.md §6.5, §6.6). */
+/** The pass-throughs set now: [route, category, a line saying what goes there] (page.md §6.5, §6.6). */
 export function currentPassthroughs() {
   const cats = [...categoriesWith('passthrough.{}.rx'), ...categoriesWith('passthrough.{}.wire')];
   return routes().flatMap((r) => cats.flatMap((cat) => {

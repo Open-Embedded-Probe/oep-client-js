@@ -1,4 +1,4 @@
-// The page language (page.ja.md §9: English and Japanese). The browser's languages pick the default; the header's
+// The page language (page.md §9: English and Japanese). The browser's languages pick the default; the header's
 // selector overrides it and is remembered in this browser. Texts are written in place as t(en, ja), or as { en, ja }
 // objects read with tr(). Changing the language only re-renders: inputs, the probe and the route stay.
 export const LANGUAGES = [['en', 'English'], ['ja', '日本語']];

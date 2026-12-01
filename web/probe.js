@@ -1,4 +1,4 @@
-// The probe's tabs but wiring (page.ja.md §6): overview, probe settings, hand over to tools, maintenance.
+// The probe's tabs but wiring (page.md §6): overview, probe settings, hand over to tools, maintenance.
 import { el, p, badge, actions, link, external, note, panel, heading, field, checkbox, keyValues, table, terminal, copyLine, download } from './ui.js';
 import { state, render, go, action, button } from './core.js';
 import * as D from './device.js';
@@ -11,7 +11,7 @@ const IDLE = () => [['', t('None (Hi-Z)', '指定なし（Hi-Z）')], ['hi-z', '
 const show = (v) => typeof v === 'object' && v !== null ? (v.secret ? t('secret (not read)', '秘密の値（読み出さない）') : JSON.stringify(v)) : String(v);
 
 
-// -- P4: probe settings (page.ja.md §6.5) --
+// -- P4: probe settings (page.md §6.5) --
 export function settings() {
   const s = state.settingsDraft;
   const hasIdle = !!D.itemOf('core', `channel.${D.channelList()[0]?.[1]}.idle`), hasDisable = !!D.itemOf('core', `channel.${D.channelList()[0]?.[1]}.disable`);
@@ -69,7 +69,7 @@ export function settings() {
 }
 
 
-/** The log pass-through (page.ja.md §6.5): the probe's own setting, working while no OEP session holds the probe. */
+/** The log pass-through (page.md §6.5): the probe's own setting, working while no OEP session holds the probe. */
 function passthroughPanel() {
   const uartCats = D.categoriesWith('passthrough.{}.rx'), consoleCats = D.categoriesWith('passthrough.{}.wire');
   const routes = D.routes();
@@ -137,7 +137,7 @@ function usbPanel(s) {
 }
 
 
-// -- P6: maintenance (page.ja.md §6.7) --
+// -- P6: maintenance (page.md §6.7) --
 export function maintenance() {
   const m = state.maintenance;
   const status = firmwareState(D.dev.info.firmware, D.release.manifest?.version);
@@ -195,7 +195,7 @@ export function maintenance() {
   ];
 }
 
-// -- P5: hand over to tools (page.ja.md §6.6), in the order of the uses --
+// -- P5: hand over to tools (page.md §6.6), in the order of the uses --
 export function tools() {
   const id = D.unit();
   // a debug wiring whose method is not known (swdio / swclk serve SWD and RVSWD alike, and no record says which) is
@@ -238,7 +238,7 @@ export function tools() {
       action(t('End here and hand it over', 'このページでの利用を終了して渡す'), async () => { await D.handOver(); state.transferred = true; state.notice = t('This page\'s connection is ended. Other tools can connect now.', 'このページでの接続を終えました。ほかの道具から接続できます。'); go('/'); }, 'primary', { id: 'hand-over' }))];
 }
 
-// -- P1: overview (page.ja.md §6.2): what this probe is, and the path through the screen with where each step stands --
+// -- P1: overview (page.md §6.2): what this probe is, and the path through the screen with where each step stands --
 export function overview() {
   const status = firmwareState(D.dev.info.firmware, D.release.manifest?.version);
   const fw = { update: t('A newer version is available.', '新しい版があります。'), current: t('The released version.', '配布している版です。'), newer: t('Newer than the release.', '配布している版より新しい版です。') }[status] ?? '';

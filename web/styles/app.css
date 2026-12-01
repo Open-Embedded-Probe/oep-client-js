@@ -202,7 +202,7 @@ pre{overflow:auto}
 .link-row p{font-size:.83rem}
 }
 
-/* the probe (page.ja.md §6.1): band, unsaved bar, tabs, the next step, the overview's steps, the settings' list */
+/* the probe (page.md §6.1): band, unsaved bar, tabs, the next step, the overview's steps, the settings' list */
 .next-step{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}
 .step-list{list-style:none;padding:0;margin:0;display:grid;gap:12px}
 .step-card{display:flex;align-items:center;justify-content:space-between;gap:20px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px 24px}

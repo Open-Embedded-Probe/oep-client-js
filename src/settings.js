@@ -1,5 +1,5 @@
 // @ts-check
-// The probe's settings (oep-spec oep-core §13) and their file (oep-client-python docs/oep-settings-file.ja.md).
+// The probe's settings (oep-spec oep-core §13) and their file (oep-spec docs/oep-settings-file.md).
 //
 // The core gathers the settings; each item belongs to an owner - the core (fn 0) or an interface (its fn) - that
 // declares it in its describe (setting, setting_choice). fn 0's ops read and write them: get / set / unset (save / state

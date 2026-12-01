@@ -12,7 +12,7 @@ export async function hardReset(transport) {
 }
 /** @type {Record<string, string>} */
 const MODELS = { 'ESP32': 'esp32', 'ESP32-S3': 'esp32s3', 'ESP32-C3': 'esp32c3', 'ESP32-C6': 'esp32c6' };
-/** Read the chip and its major revision from the ROM, so the board is never asked (page.ja.md §5.1 step 2).
+/** Read the chip and its major revision from the ROM, so the board is never asked (page.md §5.1 step 2).
  * @param {any} port @returns {Promise<{name:string, major:number|null, model:string|null}>} */
 export async function detectEsp(port, { load = () => import('./esp-loader.js') } = {}) {
   const { ESPLoader, Transport } = await load();

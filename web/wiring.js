@@ -1,4 +1,4 @@
-// The probe's wiring (page.ja.md §6.3) and its editor (§6.4). Saving writes labels and records only; it never attaches,
+// The probe's wiring (page.md §6.3) and its editor (§6.4). Saving writes labels and records only; it never attaches,
 // assigns pins or drives outputs. The connection check attaches only when asked, and detaches at once.
 import { el, p, badge, actions, link, external, note, panel, heading, field, checkbox, keyValues, textLink } from './ui.js';
 import { state, render, go, action, button } from './core.js';
@@ -50,7 +50,7 @@ function focusGroup(index) {
   g.scrollIntoView({ block: 'center' });
   /** @type {HTMLElement | null} */ (g.querySelector('button.pattern-card, select, input'))?.focus({ preventScroll: true });
 }
-/** The editor's groups in one fixed order whatever order they were added in (page.ja.md §6.4). */
+/** The editor's groups in one fixed order whatever order they were added in (page.md §6.4). */
 const GROUP_ORDER = ['debug', 'uart', 'i2c', 'spi', 'custom'];
 function sortGroups(groups) { return [...groups].sort((a, b) => GROUP_ORDER.indexOf(a.type) - GROUP_ORDER.indexOf(b.type)); }
 function newGroup(type, wire = '') { return { type, wire, pins: type === 'custom' ? { signal1: '' } : {}, target: {} }; }
@@ -121,7 +121,7 @@ function debugCheck(g, index, d) {
     action(t('Check the connection on these pins', '指定したピンで接続確認'), async () => { const out = await D.checkDebug(g.wire, pins()); d.check[index] = out; }, '', { disabled: !ready, 'data-check': index }),
     el('p', { class: 'mt', role: 'status', id: `debug-check-${index}` }, r ? (r.ok ? t(`Answered: ${r.id}. The check connection is closed. The wiring is not saved yet.`, `応答あり: ${r.id}。確認用の接続は終了しています。配線はまだ保存していません。`) : t(`No answer (${r.reason}). Check the wiring, power and method. You can also save it as it is.`, `応答なし（${r.reason}）。配線・電源・方式を見直せます。このまま保存することもできます。`)) : t('Not checked. You can save without the connection check.', '未確認。接続確認を省略して保存できます。')));
 }
-/** What keeps the draft from being saved, checked as it is typed (the same rules saving applies, page.ja.md §6.4):
+/** What keeps the draft from being saved, checked as it is typed (the same rules saving applies, page.md §6.4):
  * the name's form and that no other wiring has it, a debug method chosen, the pins each kind needs, no pin twice nor one
  * another wiring holds, signal and target pin names' forms, every label within 32 bytes.
  * @returns {{ key: string, text: string }[]} */

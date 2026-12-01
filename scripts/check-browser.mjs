@@ -226,14 +226,14 @@ try {
   await press('シリアルポートを選ぶ'); assert.equal(await evaluate('location.hash'), '#/probe/settings');
   // W03: debug + UART wiring saved with the target absent: no scan, attach or pin assignment (A13).
   await evaluate('globalThis.__forbidTargetIO=true');
-  // a new wiring starts empty; signals are added there and keep one order whatever order they come in (page.ja.md §6.4)
+  // a new wiring starts empty; signals are added there and keep one order whatever order they come in (page.md §6.4)
   await go('/probe/wiring/new');
   assert.equal(await evaluate('document.querySelector("[data-kind]")'), null, 'no fixed / connector choice: the part number field guides it');
   assert.equal(await evaluate('document.querySelectorAll(".wire-group").length'), 0);
   await tap('[data-add-group=custom]'); await tap('[data-add-group=uart]');
   assert.deepEqual(await evaluate('[...document.querySelectorAll(".wire-group")].map((g) => g.dataset.group)'), ['uart', 'custom'], 'UART before other signals');
   await choose('[data-line="0-rx"]', 3); await choose('[data-line="1-signal1"]', 6);
-  // the name is checked as it is typed: the message under the field, Save off until it is right (page.ja.md §6.4)
+  // the name is checked as it is typed: the message under the field, Save off until it is right (page.md §6.4)
   const nameCheck = () => evaluate('document.getElementById("conn-name-check").textContent');
   const saveOff = () => evaluate('document.getElementById("save-connection").disabled');
   await pick('#conn-name', '1dut'); assert.match(await nameCheck(), /英字で始め/); assert.equal(await saveOff(), true);
@@ -244,7 +244,7 @@ try {
   await snapshot('03-editor');
   await press('配線を保存'); assert.equal(await evaluate('location.hash'), '#/probe/wiring');
   await evaluate('globalThis.__forbidTargetIO=false');
-  // the overview is the path through the screen; each tab ends with the next step (page.ja.md §6.1, §6.2)
+  // the overview is the path through the screen; each tab ends with the next step (page.md §6.1, §6.2)
   await go('/probe'); assert.deepEqual(await evaluate('[...document.querySelectorAll("[data-step]")].map((a) => a.getAttribute("href"))'), ['#/probe/wiring', '#/probe/settings', '#/probe/tools']);
   assert.match(await text(), /dut/, 'the overview names the wiring registered');
   await go('/probe/wiring'); assert.equal(await evaluate('document.querySelector("[data-next]").getAttribute("href")'), '#/probe/settings');

@@ -1,4 +1,4 @@
-// Pieces several screens share: the probe's band and tabs (page.ja.md §6.1), the "connect first" screen, wiring.
+// Pieces several screens share: the probe's band and tabs (page.md §6.1), the "connect first" screen, wiring.
 import { el, p, badge, actions, link, panel, heading, note } from './ui.js';
 import { state, go, routeNow, action, button } from './core.js';
 import { dev, unit, pinName, portLines, recordOf, disconnect, browser, saveSettings } from './device.js';
@@ -45,7 +45,7 @@ export function debugWireOf(port) {
 }
 export const GROUP_TITLE = { get debug() { return t('Debug', 'デバッグ'); }, uart: 'UART', i2c: 'I2C', spi: 'SPI', get custom() { return t('Other signals', 'そのほかの信号'); } };
 export function wiringSummary(port) {
-  // one line per group: what kind it is, then its pins (page.ja.md §6.3)
+  // one line per group: what kind it is, then its pins (page.md §6.3)
   return el('div', { class: 'wiring-summary' }, ...groupsOf(port).map((g) => el('div', { class: 'wire-row' },
     badge(g.type === 'debug' ? (wireById(g.wire)?.short ?? 'SWD / RVSWD') : GROUP_TITLE[g.type], 'gray'),
     el('span', { class: 'wire-pins-line' }, ...Object.entries(g.pins).map(([line, ch]) => el('span', {}, `${line} → ${pinName(ch)}`))))));
@@ -57,10 +57,10 @@ export function needConnection(returnTo) {
     actions(button(t('Connect a probe →', 'プローブにつなぐ →'), () => { state.connectReturn = returnTo; go('/connect'); }, 'primary', { 'data-connect': 'go' }), dev.lost ? null : link(t('Make a board a probe', 'ボードをプローブにする'), '/make')));
 }
 
-/** The probe's tabs (page.ja.md §6.1). */
+/** The probe's tabs (page.md §6.1). */
 export const TABS = () => [['/probe', t('Overview', '概要')], ['/probe/wiring', t('1 Wiring', '1 配線')], ['/probe/settings', t('2 Probe settings', '2 本体設定')],
   ['/probe/tools', t('3 Use in other tools', '3 ほかの道具で使う')], ['/probe/maintenance', t('Maintenance', '保守')]];
-/** The step after each tab (page.ja.md §6.1): overview → wiring → probe settings → other tools. */
+/** The step after each tab (page.md §6.1): overview → wiring → probe settings → other tools. */
 const NEXT = () => ({ '/probe': ['/probe/wiring', t('1 Register the wiring', '1 配線を登録する')], '/probe/wiring': ['/probe/settings', t('2 Set up the probe', '2 本体を設定する')],
   '/probe/settings': ['/probe/tools', t('3 Use it in other tools', '3 ほかの道具で使う')] });
 

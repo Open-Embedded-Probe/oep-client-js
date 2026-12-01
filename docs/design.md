@@ -7,9 +7,9 @@ How OEP Probe Tool and its code are laid out, what goes where and what they do n
 ## 1. What it is for
 
 - A web page on GitHub Pages that makes a board an OEP probe, sets it up and keeps it, and hands it to the tools that do
-  the work. The screens are in the [screen specification](page.ja.md) (Japanese).
+  the work. The screens are in the [screen specification](page.md).
 - The JavaScript OEP host it runs on, following [oep-spec](https://github.com/Open-Embedded-Probe/oep-spec) v1
-  (`docs/oep-core.ja.md`, `docs/oep-transports.ja.md`, `docs/oep-settings-file.ja.md` and the interfaces it uses).
+  (`docs/oep-core.md`, `docs/oep-transports.md`, `docs/oep-settings-file.md` and the interfaces it uses).
 - Not a library for others: nothing is published to npm. Using a probe from code - debugging, captures, buses and
   signals, peers, automated tests - is [oep-client-python](https://github.com/Open-Embedded-Probe/oep-client-python)'s,
   with WireSkein and the IDEs. When the spec breaks, this is fixed together with them.

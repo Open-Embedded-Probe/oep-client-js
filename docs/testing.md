@@ -12,7 +12,7 @@ OEP_PYTHON="$PWD/test/virtual-bench/.venv/bin/python" OEP_REQUIRE_VIRTUAL_BENCH=
 
 CI and Pages use the same setup action and require the pinned backend. Update its commit and lock together, then verify integration and types. The pinned backend is the version verified this time; it does not impose a minimum physical probe firmware version.
 
-Responsibility for assurance and the steps of a consuming project follow the [OEP common policy](https://github.com/Open-Embedded-Probe/oep-client-python/blob/main/docs/testing-policy.ja.md) and the [general guide](https://github.com/Open-Embedded-Probe/oep-client-python/blob/main/docs/testing-consumers.ja.md) (Japanese). Virtual success does not certify physical USB operation or firmware transfers.
+Responsibility for assurance and the steps of a consuming project follow the [OEP common policy](https://github.com/Open-Embedded-Probe/oep-client-python/blob/main/docs/testing-policy.md) and the [general guide](https://github.com/Open-Embedded-Probe/oep-client-python/blob/main/docs/testing-consumers.md). Virtual success does not certify physical USB operation or firmware transfers.
 
 ## Browser workspace
 

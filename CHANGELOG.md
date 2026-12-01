@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- (EN) The screen documents are in English too: docs/page.md, page-connection.md and page-acceptance.md, with the Japanese ones beside them; README, the design document and the code's comments refer to the English ones, and the English documents link oep-spec's and oep-client-python's English documents. The connection handoff says the page never raises the serial speed.
+- (JA) 画面の文書に英語版を作った: docs/page.md、page-connection.md、page-acceptance.md（日本語版はその隣）。README、設計の文書、コードのコメントは英語版を指し、英語の文書は oep-spec と oep-client-python の英語の文書へリンクする。接続引継ぎ仕様には、このページはシリアルの速度を上げないと書いた。
+
 - (EN) The start page's documents no longer link WireSkein (its row in the table of uses stays), and the row for this repository is "This page's source", not a library for the browser or Node. The tests run against oep-client-python f891818 (0.0.66); the registry and the vectors are oep-spec 72d74e3's.
 - (JA) スタートの資料から WireSkein へのリンクを外した（用途の表の行は残す）。このリポジトリの行は、ブラウザや Node 向けのライブラリではなく「このページのソース」にした。試験は oep-client-python f891818（0.0.66）に対して行う。registry と試験ベクタは oep-spec 72d74e3 のものと同じ。
 

@@ -25,8 +25,8 @@ The work itself - debugging, reading logs, capturing waveforms, buses, signals, 
 none of it. Device access needs Chrome or Edge on the desktop, over HTTPS (or localhost). The page is in English and
 Japanese (the browser's languages by default, the header's selector to change it).
 
-The screens are specified in [docs/page.ja.md](docs/page.ja.md), with the [connection handoff](docs/page-connection.ja.md)
-and the [acceptance criteria](docs/page-acceptance.ja.md) (Japanese).
+The screens are specified in [docs/page.md](docs/page.md), with the [connection handoff](docs/page-connection.md)
+and the [acceptance criteria](docs/page-acceptance.md).
 
 ## Status
 

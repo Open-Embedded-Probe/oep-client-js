@@ -1,4 +1,4 @@
-// What the public pages and the screens say. The probe's own declarations decide what can run (page.ja.md §3.2).
+// What the public pages and the screens say. The probe's own declarations decide what can run (page.md §3.2).
 // The texts are built in the page language and rebuilt when it changes (the exports are live bindings).
 import { t, onLanguage } from './i18n.js';
 
@@ -37,7 +37,7 @@ function build() {
     { id: 'rvswd', short: 'RVSWD', title: t('RVSWD (2 wires)', 'RVSWD（2線）'), description: t('For WCH RISC-V with 2-wire debug, such as CH32V203.', '2線デバッグに対応するWCH RISC-V向け。例: CH32V203。'), roles: ['SWDIO', 'SWCLK'], target: 'WCH RISC-V', part: 'CH32V203C8T6', note: t('A different method from SWD: the same signal names are not compatible. Leave the idle state and speed to the probe and the tools. Examples: PC18/PC19 on the CH32X035, PA13/PA14 on the CH32V203.', 'SWDとは異なる方式です。同じ信号名でも互換ではありません。待機状態と速度は通常プローブ・道具に任せます。CH32X035はPC18/PC19、CH32V203はPA13/PA14の例です。') },
     { id: 'swio', short: t('1-wire DIO (SWIO)', '1線DIO（SWIO）'), title: t('1-wire DIO (SWIO)', '1線DIO（SWIO）'), description: t('For WCH targets with 1-wire debug, such as CH32V003.', '1線デバッグに対応するWCHターゲット向け。例: CH32V003。'), roles: ['DIO'], target: t('WCH 1-wire debug', 'WCH 1線デバッグ'), part: 'CH32V003F4P6', note: t('Choose one data line; there is no separate clock. The OEP spec and API call it SWIO. PD1 on the CH32V003. NRST may be turned off in the option bytes.', 'データ線1本を指定します。独立したクロック線は使いません。OEPの仕様・APIではSWIOと呼びます。CH32V003はPD1。NRSTはoption bytesで無効の場合があります。') },
   ];
-  // The uses of a probe: what this page prepares for each, and the tool that does the work (page.ja.md §3, §6.6).
+  // The uses of a probe: what this page prepares for each, and the tool that does the work (page.md §3, §6.6).
   USES = [
     { id: 'debug', title: t('Debug and write a target', 'ターゲットをデバッグ・書き込み'), prepare: t('Debug wiring, with a connection check', 'デバッグの配線と接続確認'), tool: t('IDE, Python', 'IDE・Python') },
     { id: 'logs', title: t('Read logs', 'ログを読む'), prepare: t('The log pass-through to the probe\'s serial port', 'プローブのシリアルポートへの素通し'), tool: t('Serial monitor, Python', 'シリアルモニタ・Python') },

@@ -1,5 +1,7 @@
 # OEP Probe Tool — 画面仕様
 
+[English](page.md) | 日本語
+
 状態: ブラウザのページ（`web/`）の基準。実装と実機での確認の状況は[受入条件](page-acceptance.ja.md) §3 にある。
 
 - [接続・書き込み引継ぎ仕様](page-connection.ja.md): 書き込みから同じ機器・端子で続ける条件、状態遷移、復旧。

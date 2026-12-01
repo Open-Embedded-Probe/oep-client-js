@@ -1,5 +1,5 @@
 // @ts-check
-// The boards that can be OEP probes with the released firmware, and what each can do (docs/page.ja.md §4.2). From
+// The boards that can be OEP probes with the released firmware, and what each can do (docs/page.md §4.2). From
 // oep-probe-arduino's docs/guide/boards.ja.md (what each chip does, the pins the released firmware gives): change it
 // with that table.
 
@@ -12,7 +12,7 @@
  * tier: release - a released firmware runs on it; build - build an example for it yourself
  */
 
-/** The features in the order the page shows them, grouped (docs/page.ja.md §4.1). */
+/** The features in the order the page shows them, grouped (docs/page.md §4.1). */
 export const FEATURES = [
   { group: { en: 'Debug and write', ja: 'デバッグと書き込み' }, items: [
     ['rvswd', { en: 'RVSWD (WCH RISC-V, 2 wires)', ja: 'RVSWD（WCH の RISC-V、2 線）' }],

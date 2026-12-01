@@ -1,5 +1,7 @@
 # OEP Probe Tool — 受入条件
 
+[English](page-acceptance.md) | 日本語
+
 状態: [画面仕様](page.ja.md)と[接続引継ぎ仕様](page-connection.ja.md)の判定基準。
 仮想プローブでの試験の成功を、実機での達成とは扱わない。
 

@@ -1,4 +1,4 @@
-// OEP Probe Tool (docs/page.ja.md): the start (S1), making a probe (S2), connecting (S3), the probe's tabs (P1-P6) and the
+// OEP Probe Tool (docs/page.md): the start (S1), making a probe (S2), connecting (S3), the probe's tabs (P1-P6) and the
 // router. The tabs are in probe.js and wiring.js; everything done to a probe goes through device.js.
 import { el, p, badge, actions, link, external, note, panel, heading, keyValues, field, resetFieldIds, textLink } from './ui.js';
 import { state, setRenderer, render, go, routeNow, discardThen, action, button, setErrorText, announce } from './core.js';
@@ -26,7 +26,7 @@ function shell(content) {
   ];
 }
 
-// -- S1: the start (page.ja.md §3) --
+// -- S1: the start (page.md §3) --
 function start() {
   const known = D.knownProbes().slice(0, 5);
   return el('div', { class: 'page' },
@@ -51,7 +51,7 @@ function boardStatus(b) {
   const verified = specs.map((s) => s.verified === true ? t('checked on hardware', '実機で確認') : s.verified === false ? t('not checked on hardware', '実機は未確認') : tr(s.verified));
   return [released ? t('Released firmware', '配布firmwareあり') : t('No released firmware (build it yourself)', '配布firmwareなし（自分でビルド）'), b.installable ? (b.custom ? t('Install here (bring an image)', 'このページで導入（イメージを持ち込む）') : t('Install here', 'このページで新規導入')) : t('Not installed from this page', 'このページでの新規導入は対象外'), t(`Checked: ${[...new Set(verified)].join(' / ')}`, `検証: ${[...new Set(verified)].join(' / ')}`)];
 }
-/** A board's card on the make screen: the whole card chooses the board and goes on to preparing it (page.ja.md §4). */
+/** A board's card on the make screen: the whole card chooses the board and goes on to preparing it (page.md §4). */
 function boardCard(b) {
   const choose = () => { if (b.installable) { newInstall(b.id); go('/make/prepare'); } else { state.connectReturn = '/probe'; go('/connect'); } };
   return el('section', { class: `board-card pickable${b.recommended ? ' recommended' : ''}`, role: 'button', tabindex: 0, 'data-board': b.id,
@@ -194,8 +194,8 @@ function connectScreen() {
 }
 function notFound() { return el('div', { class: 'page' }, heading(t('This screen does not exist.', 'この画面は見つかりません。'), t('Start again from the start page.', 'スタートからやり直してください。')), link(t('To the start', 'スタートへ'), '/', true)); }
 
-// -- router (page.ja.md §2) --
-/** Addresses of earlier versions of this page, sent to the screen that does that now (page-acceptance.ja.md §4). */
+// -- router (page.md §2) --
+/** Addresses of earlier versions of this page, sent to the screen that does that now (page-acceptance.md §4). */
 const OLD = { '/home': '/', '/usecases': '/', '/boards': '/make', '/learn': '/', '/install/select': '/make', '/setup': '/probe', '/work': '/probe', '/connections': '/probe/wiring',
   '/connection/new': '/probe/wiring/new', '/passthrough': '/probe/settings', '/fixture': '/probe/settings', '/settings': '/probe/settings', '/maintenance': '/probe/maintenance', '/handoff': '/probe/tools',
   home: '/', help: '/', firmware: '/make', connect: '/connect', setup: '/probe', probe: '/probe', targets: '/probe/wiring', 'target/new': '/probe/wiring/new', debug: '/probe/wiring',
