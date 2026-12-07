@@ -148,8 +148,8 @@ export class Link {
     this.answerBurst = ANSWER_BURST_MAX;     // serial ports: answer bytes in flight at most (0: no bound)
     /** @type {() => boolean} a session holds the port (its raw transfer stopped): a broken frame = resend */
     this.held = () => false;
-    /** @type {() => number} */ this.corrSource = () => { this.ownCorr = (this.ownCorr % 0xffff) + 1; return this.ownCorr; };
     this.ownCorr = 0x8000;
+    /** @type {() => number} */ this.corrSource = () => { this.ownCorr = (this.ownCorr % 0xffff) + 1; return this.ownCorr; };
     /** @type {Promise<void> | null} length-prefixed: the §5.1 resync under way (new requests wait for it) */ this.resyncing = null;
     this.discarding = false;                 // ... reading and discarding until the input is quiet
     this.pushesEndMs = PUSHES_END_MS;        // ... on vendor bulk at most this long (the longest lease: pushes stop with it)

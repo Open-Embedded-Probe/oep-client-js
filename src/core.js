@@ -314,7 +314,8 @@ export class Interface {
    * @param {{ fn?: number, name?: string, prefix?: Uint8Array }} [opts]
    * @returns {Promise<InstanceType<T>>}
    */
-  static async open(hst, { fn, name, prefix } = {}) {
+  static async open(hst, opts = {}) {
+    const { fn, name, prefix } = opts;
     const n = name ?? this.NAME;
     const f = fn ?? await find(hst, n, this.REVISION);   // the pair it speaks (core §7.2)
     if (this.REVISION !== null) {

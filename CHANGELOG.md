@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- (EN) Development tools: TypeScript 7.0 (was 5.9), esbuild 0.28 (was 0.25), @types/node 24.19. The type check names Node's types in tsconfig (TypeScript 7 no longer takes them by default); Interface.open takes its options as the JSDoc names them, and the link sets its own corr counter before the function that counts it.
+- (JA) 開発の道具を TypeScript 7.0（5.9 から）、esbuild 0.28（0.25 から）、@types/node 24.19 にした。型検査は Node の型を tsconfig で指定する（TypeScript 7 は既定で読まない）。Interface.open は JSDoc の名前どおりに options を受け取り、link は自分の corr の数を、それを数える関数より先に設定する。
+
 - (EN) The screen documents are in English too: docs/page.md, page-connection.md and page-acceptance.md, with the Japanese ones beside them; README, the design document and the code's comments refer to the English ones, and the English documents link oep-spec's and oep-client-python's English documents. The connection handoff says the page never raises the serial speed.
 - (JA) 画面の文書に英語版を作った: docs/page.md、page-connection.md、page-acceptance.md（日本語版はその隣）。README、設計の文書、コードのコメントは英語版を指し、英語の文書は oep-spec と oep-client-python の英語の文書へリンクする。接続引継ぎ仕様には、このページはシリアルの速度を上げないと書いた。
 
