@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- (EN) Write a CH32 over USB (S4, `/write`): any code-flash image the user picks (.bin, Intel HEX, ELF) written through the chip's own bootloader, without a probe - WCH's factory USB ISP over WebUSB (X035, V203, V30x, L103 and others: the image's sectors erased, written, verified by the bootloader, then into the application) or the rv003usb HID bootloader over WebHID (CH32V003 and the CH32V00x family: only the pages that differ written and read back). A read-protected chip, an image larger than code flash and data outside code flash are refused with the reason. The steps are ch32rv's (crates/isp, crates/boot) in src/wchisp.js and src/rv003boot.js, the image loading in src/ch32image.js; reached from the start and the make screen's CH32 card. Tests against fake bootloaders and in the browser test; screen specification and acceptance A34.
+- (JA) 「CH32 に USB で書く」（S4、`/write`）を足した。利用者が選んだコード flash のイメージ（.bin、Intel HEX、ELF）を、プローブを使わずチップ自身のブートローダで書く。WCH の工場出荷の USB ISP（WebUSB。X035、V203、V30x、L103 など: イメージの sector を消して書き、ブートローダに照合させてアプリへ）と、rv003usb の HID のブートローダ（WebHID。CH32V003 と CH32V00x 系: 違うページだけ書いて読み戻す）。読み出し保護のチップ、コード flash より大きいイメージ、コード flash の外のデータは理由を出して断る。手順は ch32rv（crates/isp、crates/boot）のものを src/wchisp.js と src/rv003boot.js に、イメージの読み込みは src/ch32image.js に置いた。スタートと作るの CH32 のカードから入れる。偽のブートローダでの試験とブラウザの試験、画面仕様と受入条件 A34。
+
 - (EN) Development tools: TypeScript 7.0 (was 5.9), esbuild 0.28 (was 0.25), @types/node 24.19. The type check names Node's types in tsconfig (TypeScript 7 no longer takes them by default); Interface.open takes its options as the JSDoc names them, and the link sets its own corr counter before the function that counts it.
 - (JA) 開発の道具を TypeScript 7.0（5.9 から）、esbuild 0.28（0.25 から）、@types/node 24.19 にした。型検査は Node の型を tsconfig で指定する（TypeScript 7 は既定で読まない）。Interface.open は JSDoc の名前どおりに options を受け取り、link は自分の corr の数を、それを数える関数より先に設定する。
 

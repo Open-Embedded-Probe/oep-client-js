@@ -315,9 +315,57 @@ try {
   assert.match(await text(), /wifi\.0\.ssid/); assert.doesNotMatch(await text(), /bench-passphrase/, 'a secret is never shown');
   await press('接続を終了');
   benchPort = p4Port;
+  // W07: write a CH32 over USB through its own bootloader, no probe: an image picked, the factory ISP (WebUSB) and the
+  // rv003usb HID bootloader (WebHID), each against an in-page fake with its flash in memory (A34).
+  {
+    const image = Buffer.from(Array.from({ length: 3000 }, (_, i) => (i * 7 + 1) & 0xff));
+    const imagePath = join(temp, 'app.bin'); await writeFile(imagePath, image);
+    await evaluate(`{const uid=[1,2,3,4,5,6,7,8],chip=0x5e,type=0x23,sum=uid.reduce((a,b)=>(a+b)&255,0),key=[sum,sum,sum,sum,sum,sum,sum,(sum+chip)&255],q=[],mem=new Uint8Array(65536).fill(0);
+      globalThis.__isp={mem,ended:null,erased:0};const rep=(c,p)=>q.push(Uint8Array.of(c,0,p.length,0,...p));
+      const dev={vendorId:0x4348,productId:0x55e0,opened:false,configuration:{configurationValue:1},async open(){this.opened=true},async close(){this.opened=false},async selectConfiguration(){},async claimInterface(){},async releaseInterface(){},
+        async transferOut(ep,tx){const c=tx[0],p=tx.subarray(3),o=p[0]|p[1]<<8|p[2]<<16;
+          if(c===0xa1)rep(c,[chip,type]);else if(c===0xa7)rep(c,[0x1f,0,0xa5,0x5a,0x1f,0xe0,255,0,255,0,255,255,255,255,0,2,6,0,...uid]);else if(c===0xa3)rep(c,[key.reduce((a,b)=>(a+b)&255,0),0]);
+          else if(c===0xa4){globalThis.__isp.erased=p[0];mem.fill(255,0,p[0]*1024);rep(c,[0,0])}else if(c===0xa5){for(let i=5;i<p.length;i++)mem[o+i-5]=p[i]^key[(i-5)%8];rep(c,[0,0])}
+          else if(c===0xa6){let ok=true;for(let i=5;i<p.length;i++)if(mem[o+i-5]!==(p[i]^key[(i-5)%8]))ok=false;rep(c,[ok?0:1,0])}else if(c===0xa2){globalThis.__isp.ended=p[0];rep(c,[0,0])}
+          return{status:'ok',bytesWritten:tx.length}},
+        async transferIn(){const r=q.shift();return r?{status:'ok',data:new DataView(r.buffer)}:new Promise(()=>{})}};
+      Object.defineProperty(navigator.usb,'requestDevice',{configurable:true,value:async()=>dev});}`);
+    await evaluate(`{const mem=new Uint8Array(63488).fill(255),buf=new Uint8Array(256).fill(255);let ans=new Uint8Array(128);globalThis.__hid={mem,ran:false,addr:0};
+      const W=(r,a)=>new DataView(r.buffer).getUint32(a,true);
+      const rd=(a)=>a===0x1ffff704?0x00620620:a===0x1ffff7c4?0xffffffff:(a>=0x08000000&&a<0x08000000+mem.length)?new DataView(mem.buffer).getUint32(a-0x08000000,true):0;
+      const dev={vendorId:0x1209,productId:0xb003,opened:false,collections:[{usagePage:1,usage:255,featureReports:[{reportId:0xaa}]}],async open(){this.opened=true},async close(){this.opened=false},
+        async sendFeatureReport(id,d){const r=new Uint8Array(128);r[0]=id;r.set(d,1);ans=r.slice();ans[1]=255;const s=r[4];
+          if(s===0x23&&r[20]===0x94){const a=W(r,52),n=W(r,56);for(let k=0;k<n;k+=4)new DataView(ans.buffer).setUint32(60+k,rd(a+k)>>>0,true)}
+          else if(s===0x23){const a=W(r,52),v=W(r,60);if(a===0x40022014)globalThis.__hid.addr=v;if(a===0x40022010&&v===0x20040){const o=globalThis.__hid.addr-0x08000000;mem.fill(255,o,o+256)}if(a===0x40022010&&(v&0x80000))buf.fill(255)}
+          else if(s===0x13&&r[7]===0x03){const a=W(r,48),m=r[56],o=(a-0x08000000)%256;for(let k=0;k<64;k++)buf[o+k]=r[60+k]^m}
+          else if(s===0x13&&r[7]===0x02){const o=W(r,32)-0x08000000;for(let k=0;k<256;k++)mem[o+k]&=buf[k]}
+          else if(s===0xb7)globalThis.__hid.ran=true},
+        async receiveFeatureReport(){return new DataView(ans.slice().buffer)}};
+      Object.defineProperty(navigator.hid,'requestDevice',{configurable:true,value:async()=>[dev]});}`);
+    await go('/'); assert.equal(await evaluate('document.querySelector("[data-start=write]").hash'), '#/write', 'the start links the CH32 writer');
+    await go('/make'); assert.equal(await evaluate('document.querySelector("[data-write=ch32]").hash'), '#/write', 'the CH32 card links it');
+    await go('/write'); assert.match(await h1(), /CH32 に USB で書く/);
+    assert.equal(await evaluate('document.getElementById("ch32-write").disabled'), true, 'nothing to write before an image and a device');
+    const docNode = await send('DOM.getDocument'), input = await send('DOM.querySelector', { nodeId: docNode.root.nodeId, selector: '#ch32-file' });
+    await send('DOM.setFileInputFiles', { nodeId: input.nodeId, files: [imagePath] });
+    await until('document.getElementById("app").textContent.includes("選んだイメージ")');
+    assert.match(await text(), /app\.bin（bin、0x08000000 から 3000 bytes）/);
+    await press('ブートローダの機器を選ぶ'); assert.match(await text(), /CH32X03x — 選択済み/); assert.match(await text(), /工場出荷の ISP 2\.60/);
+    await press('CH32 に書く'); await until('document.querySelector("[data-ch32-result]")');
+    assert.deepEqual([...(await evaluate('Array.from(globalThis.__isp.mem.slice(0,3000))'))], [...image], 'ISP: the image is in flash');
+    assert.equal(await evaluate('globalThis.__isp.ended'), 1, 'ISP: left into the application');
+    assert.equal(await evaluate('globalThis.__isp.erased'), 8, 'ISP: 8 sectors at least');
+    assert.match(await text(), /3000 bytes を書いて確かめました。アプリが起動します/);
+    await tap('[data-route=hid] input'); assert.equal(await evaluate('document.querySelector("[data-chosen]")'), null, 'another route: choose its device');
+    await press('ブートローダの機器を選ぶ'); assert.match(await text(), /CH32V006F8U6 \/ CH32V006F8U7 — 選択済み/);
+    await press('CH32 に書く'); await until('document.querySelector("[data-ch32-result]")');
+    assert.deepEqual([...(await evaluate('Array.from(globalThis.__hid.mem.slice(0,3000))'))], [...image], 'HID: the image is in flash');
+    assert.equal(await evaluate('globalThis.__hid.ran'), true, 'HID: the application started');
+    await snapshot('20-ch32-write');
+  }
   // Narrow screens (A29).
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
-  for (const r of ['/', '/make', '/connect']) { await go(r); await noOverflow(r); }
+  for (const r of ['/', '/make', '/connect', '/write']) { await go(r); await noOverflow(r); }
   await go('/connect'); await press('シリアルポートを選ぶ');
   for (const r of ['/probe', '/probe/wiring', '/probe/wiring/x035', '/probe/settings', '/probe/tools', '/probe/maintenance']) { await go(r); assert.ok(await h1(), r); await noOverflow(r); }
   await snapshot('04-mobile');
@@ -343,7 +391,7 @@ try {
     await go(r); await until('document.querySelector("h1")'); assert.equal(await japanese(), null, `Japanese left on ${r}`);
     if (r !== '/nowhere') for (const href of await evaluate('[...document.querySelectorAll(\'#app a[href^="#/"]\')].map((a) => a.getAttribute("href").slice(1))')) if (!links.has(href)) links.set(href, r);
   };
-  for (const r of ['/', '/make', '/make/prepare', '/make/review', '/connect', '/probe', '/nowhere']) await english(r);
+  for (const r of ['/', '/make', '/make/prepare', '/make/review', '/connect', '/write', '/probe', '/nowhere']) await english(r);
   await go('/connect'); await press('Choose a serial port');
   for (const r of ['/probe', '/probe/wiring', '/probe/wiring/new',
     '/probe/wiring/x035', '/probe/wiring/dut', '/probe/settings', '/probe/tools', '/probe/maintenance']) await english(r);
@@ -362,7 +410,7 @@ try {
   await pick('#language', 'ja'); await delay(120); assert.match(await h1(), /[\u3040-\u30ff\u4e00-\u9fff]/, 'back to Japanese');
   await press('接続を終了');
   assert.deepEqual(exceptions, []);
-  console.log('Browser page: public pages, ESP install with the port reused and a retry without rewriting, Pico install by BOOTSEL and the new device taken, Pico and P4 (DFU) updates, a tab opened before connecting kept through it, wiring saved without target I/O (memo records) with its name checked as it is typed, edit, connection check (enabled once the pins are chosen), the cable pulled and connected again to the same tab, passthrough applied and saved from the unsaved bar and named in the tools tab, idle pins, settings and memo backup and restore, declarations, Wi-Fi (classic ESP32), hand-over, narrow screens, the language from the browser and from the selector (inputs kept, remembered) and every screen in English passed.');
+  console.log('Browser page: public pages, ESP install with the port reused and a retry without rewriting, Pico install by BOOTSEL and the new device taken, Pico and P4 (DFU) updates, a CH32 written over USB ISP and rv003usb HID, a tab opened before connecting kept through it, wiring saved without target I/O (memo records) with its name checked as it is typed, edit, connection check (enabled once the pins are chosen), the cable pulled and connected again to the same tab, passthrough applied and saved from the unsaved bar and named in the tools tab, idle pins, settings and memo backup and restore, declarations, Wi-Fi (classic ESP32), hand-over, narrow screens, the language from the browser and from the selector (inputs kept, remembered) and every screen in English passed.');
 } finally {
   browserSocket?.close(); socket?.destroy(); if (waiting) waiting.end(); server?.closeAllConnections(); server?.close();
   for (const child of children) { child.stdin?.end(); child.kill(); }

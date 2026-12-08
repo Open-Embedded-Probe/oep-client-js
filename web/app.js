@@ -9,6 +9,7 @@ import { BOARDS as SPECS, FEATURES } from './boards.js';
 import { connected, needConnection, probeFrame } from './common.js';
 import { wiringList, editor } from './wiring.js';
 import { overview, settings, tools, maintenance } from './probe.js';
+import { writeScreen } from './ch32.js';
 
 setErrorText(D.errorText);
 D.onChange(() => { if (!state.busy) render(); });
@@ -37,6 +38,8 @@ function start() {
     known.length ? el('section', { class: 'section' }, el('h2', {}, t('Probes used in this browser', 'このブラウザで使ったプローブ')),
       el('div', { class: 'stack' }, ...known.map((k) => el('a', { class: 'setup-choice', href: '#/connect', 'data-known': k.unitId }, el('div', {}, el('h3', {}, k.unitId), p(k.model ?? '', 'muted mb0')), el('span', { class: 'arrow' }, '→')))),
       p(t('This list is kept in this browser only.', 'この一覧はこのブラウザだけにあります。'), 'muted compact')) : null,
+    el('section', { class: 'section' }, el('a', { class: 'link-row', href: '#/write', 'data-start': 'write' }, el('div', {}, el('h3', {}, t('Write a CH32 over USB', 'CH32 に USB で書く')),
+      p(t('Write an image to a CH32 through its own bootloader: the factory USB ISP (X035 and others) or rv003usb\'s HID (V003, V006 and others). No probe is needed.', 'チップ自身のブートローダで CH32 にイメージを書きます。工場出荷の USB ISP（X035 など）か、rv003usb の HID（V003、V006 など）。プローブは使いません。'))), el('span', { class: 'arrow' }, '→'))),
     el('section', { class: 'section' }, el('h2', {}, t('What OEP is used for, and where', 'OEPでできることと、作業する場所')),
       p(t('This page prepares the probe for each use; the work itself is done in the tool on the right.', 'このページは用途ごとにプローブを準備し、作業そのものは右の道具で行います。'), 'muted'),
       el('div', { class: 'table-wrap' }, el('table', { class: 'uses' }, el('thead', {}, el('tr', {}, el('th', {}, t('Use', '用途')), el('th', {}, t('Prepared on this page', 'このページで準備すること')), el('th', {}, t('Tool that does the work', '作業をする道具')))),
@@ -62,6 +65,7 @@ function boardCard(b) {
     el('h3', {}, b.name), p(b.title), p(b.description),
     el('ul', {}, ...b.features.map((f) => el('li', {}, f))),
     el('ul', { class: 'muted' }, ...boardStatus(b).map((tk) => el('li', {}, tk))), p(b.note, 'compact'),
+    b.id === 'ch32' ? p(el('a', { href: '#/write', class: 'text-link', 'data-write': 'ch32' }, t('Write a CH32 over USB (any image, through its bootloader) →', 'CH32 に USB で書く（どのイメージでも、ブートローダで） →')), 'compact') : null,
     el('span', { class: 'card-go' }, b.installable ? t('Make a probe from this board →', 'このボードでプローブを作る →') : t('Installed already: connect →', '導入済み: つなぐ →')));
 }
 
@@ -221,6 +225,7 @@ function screen(path, query) {
   if (!parts.length) return start();
   if (parts[0] === 'make') return install(parts[1] ?? 'select', query);
   if (parts[0] === 'connect') return connectScreen();
+  if (parts[0] === 'write') return writeScreen();
   if (parts[0] !== 'probe') return notFound();
   if (!connected()) return needConnection(path + (query.toString() ? `?${query}` : ''));
   const tab = parts[1] ?? '';
@@ -255,17 +260,18 @@ document.addEventListener('click', (event) => {
   const anchor = target.closest('a[href^="#/"]');
   if (!anchor || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
-  if (state.install?.phase === 'writing') { announce(t('You cannot leave while writing.', '書き込み中は移動できません。')); return; }
+  if (state.install?.phase === 'writing' || state.ch32?.phase === 'writing') { announce(t('You cannot leave while writing.', '書き込み中は移動できません。')); return; }
   go(anchor.getAttribute('href').slice(1));
 });
 window.addEventListener('hashchange', () => {
   const next = routeNow();
   if (state.install?.phase === 'writing' && next !== '/make/writing') { history.replaceState(null, '', '#/make/writing'); return; }
+  if (state.ch32?.phase === 'writing' && next !== '/write') { history.replaceState(null, '', '#/write'); return; }
   if (state.dirty && next !== currentRoute) { history.replaceState(null, '', `#${currentRoute}`); discardThen(() => { location.hash = next; }); return; }
   if (currentRoute.startsWith('/probe/wiring/') && !next.startsWith(currentRoute.split('?')[0])) state.draft = null;
   if (next.startsWith('/connect') && currentRoute !== next) granted = null;
   draw(true);
 });
-window.addEventListener('beforeunload', (e) => { if (state.dirty || state.install?.phase === 'writing') { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', (e) => { if (state.dirty || state.install?.phase === 'writing' || state.ch32?.phase === 'writing') { e.preventDefault(); e.returnValue = ''; } });
 draw(false);
 D.loadRelease();

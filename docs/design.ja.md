@@ -20,7 +20,8 @@ OEP Probe Tool とそのコードの構成と、何をどこに置くか、何�
 src/            環境に依らない OEP の host
   index.js        VERSION と、各モジュールの名前空間
   ほか            フレーム（cobs.js）、メッセージ、link、host、core（list、describe、plan、restart）、設定と設定のファイル、
-                  memo、dump、デバッグ線の接続確認（wire.js）、ファーム（firmware.js、picoboot.js、dfu.js）、registry.js（生成物）
+                  memo、dump、デバッグ線の接続確認（wire.js）、ファーム（firmware.js、picoboot.js、dfu.js）、
+                  CH32 のブートローダ（ch32image.js、wchisp.js、rv003boot.js）、registry.js（生成物）
 src/browser/    Web Serial、WebUSB（vendor bulk、DFU、PICOBOOT）、WebHID
 src/node/       TCP（node:net）: 試験が Python の仮想ベンチにつなぐため
 web/            ページ                                      -> site/（scripts/build-site.js）-> GitHub Pages

@@ -387,6 +387,46 @@ export async function grantAfterInstall(target) {
 }
 export async function knownSerials() { try { return (await grantedUsbProbes()).map((d) => d.serialNumber); } catch { return []; } }
 
+// -- writing a CH32 through its own bootloader (W07): the factory USB ISP or the rv003usb HID bootloader --
+/** The code-flash image in a file the user picked (.bin, Intel HEX, ELF). @param {File} file */
+export async function readCh32Image(file) { return oep.ch32image.loadCh32Image(new Uint8Array(await file.arrayBuffer()), file.name); }
+/** Choose the bootloader (the browser's list, once) and read what chip it runs on. Nothing is written.
+ * @param {'isp' | 'hid'} route */
+export async function chooseCh32(route) {
+  if (route === 'isp') {
+    if (!browser.usb) throw new Error(t('Open it in Chrome or Edge with WebUSB, from HTTPS or localhost.', 'WebUSB に対応した Chrome・Edge で、HTTPS か localhost から開いてください。'));
+    const device = await usbApi.requestDevice({ filters: [...oep.wchisp.ISP_USB_FILTERS] });
+    const isp = await oep.wchisp.WchIsp.open(device);
+    try {
+      const info = await oep.wchisp.ispInfo(isp);
+      return { route, handle: isp, chip: info.series ?? t(`device type 0x${info.identity.deviceType.toString(16)}`, `device type 0x${info.identity.deviceType.toString(16)}`), chipId: info.identity.chipId,
+        flash: info.flashBytes, bootloader: `${t('factory ISP', '工場出荷の ISP')} ${info.btver}`, readProtected: info.readProtected };
+    } catch (error) { await isp.close(); throw error; }
+  }
+  if (!browser.hid) throw new Error(t('Open it in Chrome or Edge with WebHID, from HTTPS or localhost.', 'WebHID に対応した Chrome・Edge で、HTTPS か localhost から開いてください。'));
+  const devices = await hidApi.requestDevice({ filters: [...oep.rv003boot.HID_BOOT_FILTERS] });
+  const device = devices.find((d) => d.collections?.some((c) => c.featureReports?.some((r) => r.reportId === oep.rv003boot.HID_BOOT_REPORT_ID))) ?? devices[0];
+  if (!device) { const e = new Error('cancelled'); e.name = 'NotFoundError'; throw e; }
+  const boot = await oep.rv003boot.Rv003Boot.open(device);
+  try {
+    const target = await boot.target();
+    return { route, handle: boot, chip: target.part ?? t('CH32V003 (chip id not known)', 'CH32V003（chip id から決まらない）'), chipId: null, flash: target.flash, bootloader: `rv003usb (${(device.vendorId ?? 0).toString(16).padStart(4, '0')}:${(device.productId ?? 0).toString(16).padStart(4, '0')})`, readProtected: null };
+  } catch (error) { await boot.close(); throw error; }
+}
+/** Write the image through the chosen bootloader; the device is closed afterwards (written or not).
+ * @param {any} chosen @param {Uint8Array} image @param {{ run: boolean, onProgress: (done: number, total: number, text: string) => void, log: (line: string) => void }} opts */
+export async function writeCh32(chosen, image, { run, onProgress, log }) {
+  try {
+    if (chosen.route === 'isp') {
+      const phase = { erase: t('Erasing', '消去'), program: t('Writing', '書き込み'), verify: t('Verifying', '照合') };
+      return await oep.wchisp.ispWrite(chosen.handle, image, { run, log, onProgress: (d, n, ph) => onProgress(d, n, `${phase[ph]}: ${d} / ${n} bytes`) });
+    }
+    return await oep.rv003boot.hidBootWrite(chosen.handle, image, { run, log, onProgress: (d, n) => onProgress(d, n, t(`Pages: ${d} / ${n}`, `ページ: ${d} / ${n}`)) });
+  } finally { await chosen.handle.close(); }
+}
+/** Let the chosen bootloader go without writing. @param {any} chosen */
+export async function releaseCh32(chosen) { try { await chosen?.handle?.close(); } catch { /* gone */ } }
+
 /** Update the connected probe (W06): RP2 through its reset interface and boot ROM, P4 through DFU. */
 export function updateMethod() { return IMAGE_KIND[dev.info?.model] ?? null; }
 export async function updateFirmware(onProgress) {

@@ -7,6 +7,8 @@ export const state = {
   connectReturn: '/probe',
   /** the installation in progress (I01) */
   install: null,
+  /** writing a CH32 through its bootloader (W07) */
+  ch32: null,
   /** the wiring editor's draft (W03) */
   draft: null, dirty: false, returnTo: '/probe/wiring',
   passthrough: null, settingsDraft: {}, maintenance: {},

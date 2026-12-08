@@ -18,6 +18,7 @@ It does none of the work done with a probe (debugging, reading and writing logs,
 waveforms, automated tests). That work is done by the IDEs, oep-client-python and WireSkein; this page gives what they
 need. OEP is introduced only in a few lines on the start screen and the links to the documents; the OEP documents are
 the full explanation.
+Besides, without a probe, it writes an image to a CH32's code flash through the chip's own bootloader (§8).
 
 ### 1.1 Situations
 
@@ -28,6 +29,7 @@ the full explanation.
 | U3 | Set it up, back it up and restore it | Set the pins' idle states and the pins kept off, the log pass-through, Wi-Fi and the USB paths, and save. Export the settings and the memo, and import them |
 | U4 | Register the wiring to a target and check it | Register and edit wiring. With a fixed target, keep its part number too; with a connector boards are swapped on, leave the part number empty and see the target with the connection check each time |
 | U5 | Hand over to the tools that do the work | For each use, show the tool and what to give it (addresses, commands, configuration files), and end this page's connection to hand the probe over |
+| U6 | Write a CH32 | Write an image the user picks to a CH32 at hand through the chip's own bootloader (the factory USB ISP, rv003usb's HID) |
 
 Not handled: searching for a target whose wiring is unknown (scanning), managing many probes together, bench inventories
 and power, raising the transport speed.
@@ -58,6 +60,7 @@ and power, raising the transport speed.
 | P4 | Probe: probe settings | `/probe/settings` | §6.5 |
 | P5 | Probe: use in other tools | `/probe/tools` | §6.6 |
 | P6 | Probe: maintenance | `/probe/maintenance` | §6.7 |
+| S4 | Write a CH32 | `/write` | §8 |
 
 The header on every screen has the logo (to S1), the language selector and, while connected, "To the probe".
 P1 to P6 opened without a connection lead to S3, with the promise to come back to that screen.
@@ -67,6 +70,8 @@ A browser without the device APIs, or a page not on HTTPS, gets the reason under
 flowchart LR
   S1[Start] --> S2[Make]
   S1 --> S3[Connect]
+  S1 --> S4[Write a CH32]
+  S2 --> S4
   S2 -->|write, confirm it starts| P1
   S3 --> P1[Probe: overview]
   P1 --- P2[Wiring] --- P4[Probe settings] --- P5[Use in other tools] --- P6[Maintenance]
@@ -81,9 +86,10 @@ flowchart LR
    page does (make, set up, hand over to tools).
 2. The two main ways in: "Make a board a probe" (S2) and "Connect a probe" (S3).
 3. The probes used recently in this browser (unit ID, board). The list is kept in this browser only.
-4. The table of what OEP is used for: for each use (debugging, logs, waveforms, sensors and peripheral ICs, signals,
+4. The way in to "Write a CH32 over USB" (S4).
+5. The table of what OEP is used for: for each use (debugging, logs, waveforms, sensors and peripheral ICs, signals,
    peers), what this page prepares and the tool that does the work.
-5. Links to the documents (what OEP is for, boards and pins, the specification, the firmware, this page's source,
+6. Links to the documents (what OEP is for, boards and pins, the specification, the firmware, this page's source,
    Python, adding your own commands).
 
 ## 4. Make (S2)
@@ -94,8 +100,8 @@ write and start → done).
 1. **Choose the board** (`/make`): the boards' cards (the recommended ESP32-P4 first, Pico / Pico 2, classic ESP32,
    S3 / C3 / C6 with a firmware image brought along, CH32 already installed). A card shows the uses it suits, its main
    features, how it is installed, the port it needs and its limits. Clicking anywhere on a card goes on with that board
-   (choosing the device); there is no separate "Next" button. The card for an installed probe goes to Connect (S3). The
-   table comparing the boards' features is folded.
+   (choosing the device); there is no separate "Next" button. The card for an installed probe goes to Connect (S3); the
+   CH32 card also links Write a CH32 (S4). The table comparing the boards' features is folded.
 2. **Choose the device** (`/make/prepare`): what to do first (BOOTSEL and the like), and the device to write chosen
    once. An ESP has its chip and revision read from its ROM, which decides the release image. No transport is asked
    for.
@@ -234,3 +240,35 @@ not known (swdio / swclk can be SWD or RVSWD, and nothing is recorded) is offere
 - **Strings from the device**: never inserted as HTML. Secret values never go to logs or exports.
 - **The lock**: its state is shown, and it is taken inside the action that changes something. It is never taken by
   force.
+
+## 8. Write a CH32 (S4)
+
+Without a probe, writes an image to a CH32's code flash through the chip's own bootloader (`/write`). What is written is
+the file the user picks, not only the released firmware. The probe connection is not touched. From the top:
+
+1. **The image**: a .bin (from the start of code flash), an Intel HEX or an ELF (its loadable segments by physical
+   address). 0x08000000 and the alias 0x00000000 both count from the start of code flash; gaps are filled with 0xFF. A
+   file with data outside code flash (option bytes, RAM) is refused with the reason.
+2. **The bootloader**: one of the two below, each with the chips it is for and how the chip is started in it. The device
+   is chosen once from the browser's list; once chosen, the chip, the chip id, the code flash size (when known), the
+   bootloader's version and whether read protection is on are shown. Nothing is written yet.
+   - **USB ISP** (WebUSB): WCH's factory bootloader in the chip's BOOT area (`4348:55e0`, `1a86:55e0`). The X035, V203,
+     V208, V30x, L103 and others with USB in the chip. A device that does not answer Identify the factory way (WCH-Link's
+     IAP) is refused.
+   - **USB HID** (WebHID): rv003usb's bootloader (`1209:b003`, the UIAPduino's `1209:b803`, or a HID whose top-level
+     collection is Generic Desktop / 0xFF with feature report 0xAA). The CH32V003 and the CH32V00x family. The part, the
+     page size and the code flash size come from the chip id; when it does not resolve, the chip is taken as a CH32V003.
+3. **Write**: what is erased and written, and what happens outside the image, are shown; "Start the application after
+   writing" (on by default) is chosen, and the write runs. The progress and the write log are shown. No moving away while
+   writing.
+   - USB ISP: the image's 1 KiB sectors (8 at least) are erased, the image padded with 0xFF to 256 bytes is written, the
+     bootloader verifies the whole of it, and the bootloader is left (reset into the application when chosen). Past the
+     erased sectors, flash is left as it is.
+   - USB HID: page by page, the pages that differ from the image are erased and written, then read back; a page that
+     differs is written again, twice at most. Outside the image, flash is left as it is.
+   - After the write (or a failure) the device is closed; for another write it is chosen again. A failure says that the
+     chip is still in its bootloader and can be chosen and written again.
+
+Not written, with the reason: a read-protected chip (lifting the protection erases the whole flash, so this page does not
+lift it), an image larger than the chip's code flash.
+Not done on this page: lifting read protection, rewriting the option bytes, ISP over UART, reading out the chip.

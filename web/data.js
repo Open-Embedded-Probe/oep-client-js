@@ -27,7 +27,7 @@ function build() {
       features: [t('Features depend on the image', 'ファームウェアイメージで機能が変わる'), t('Uses a compatible merged image', '互換mergedファームウェアイメージを使用'), t('Mind the USB setup after boot', '起動後のUSB構成に注意')],
       note: t('If the USB setup changes after boot, this screen guides the permission and replugging.', '起動後にUSBの構成が変わる場合は、同じ画面で使用許可や抜き差しを案内します。'), install: t('Check the firmware image and the programming USB port', '対応ファームウェアイメージと、書き込み用USB端子を確認'), port: t('The board\'s programming USB port', 'ボードの書き込み用USB端子'), method: 'serial', custom: true, ids: ['esp32s3'], installable: true, code: 'S3' },
     { id: 'ch32', name: 'WCH CH32', chip: 'X035 / V307 / H417', tag: t('For installed probes', '導入済みの機器向け'), title: t('Small probe implementations too.', '小さなプローブの実装にも。'),
-      description: t('Features and storage limits differ by model. Firmware is released, but this page does not do the first install.', '機種により機能や保存の制約が異なります。配布firmwareはありますが、このページでの初回書き込みは対象外です。'),
+      description: t('Features and storage limits differ by model. The released firmware (.bin) is written with "Write a CH32 over USB", through the chip\'s USB bootloader.', '機種により機能や保存の制約が異なります。配布firmware（.bin）は「CH32 に USB で書く」で、チップのUSBのブートローダから書きます。'),
       features: [t('Features by model', '機種別の機能構成'), t('Limited settings storage', '設定保存に制約あり'), t('Connects once installed', '導入済みなら接続可能')],
       note: t('See the board guide for what was checked on hardware.', '実機で確認した範囲はボード資料を参照してください。'), install: '', port: '', method: false, ids: ['ch32'], installable: false, code: 'CH32' },
   ];

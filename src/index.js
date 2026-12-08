@@ -38,4 +38,7 @@ export * as wire from './wire.js';
 export * as dfu from './dfu.js';
 export * as keptsession from './keptsession.js';
 export * as firmware from './firmware.js';
+export * as ch32image from './ch32image.js';
+export * as wchisp from './wchisp.js';
+export * as rv003boot from './rv003boot.js';
 export * as picoboot from './picoboot.js';

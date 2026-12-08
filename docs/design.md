@@ -21,7 +21,8 @@ src/            the OEP host, no environment
   index.js        VERSION and the modules as namespaces
   the rest        frames (cobs.js), messages, the link, the host, core (list, describe, plan, restart), settings and the
                   settings file, memo, dump, the debug wire's connection check (wire.js), firmware (firmware.js,
-                  picoboot.js, dfu.js), registry.js (generated)
+                  picoboot.js, dfu.js), CH32 bootloaders (ch32image.js, wchisp.js, rv003boot.js), registry.js
+                  (generated)
 src/browser/    Web Serial, WebUSB (vendor bulk, DFU, PICOBOOT), WebHID
 src/node/       TCP (node:net): how the tests reach the Python virtual bench
 web/            the page                                   -> site/ (scripts/build-site.js) -> GitHub Pages

@@ -44,6 +44,7 @@ The screen and situation numbers are the [screens](page.md)' ones.
 | A30 / - | Secret values and diagnostics output | No secret value in outputs or exports, and no device string run as HTML |
 | A31 / U1 | From a CDC / boot USB configuration (S3 and others) to the OEP USB configuration | It moves to the booted endpoint, and when automatic re-enumeration carries on, no replug is asked for. A new permission is taken on the same screen |
 | A32 / U1 | After the configuration changes, OEP is not listed, and is recognised after a replug | Guidance keeps the successful write, with no rewrite or transport choice in between, and no other unit opened by itself |
+| A34 / U6 | Pick an image and write a CH32 over USB ISP or rv003usb's HID (S4) | The device chosen once. The chip and its code flash size shown before writing. ISP erases the image's sectors, writes and has the bootloader verify; HID writes only the pages that differ and reads them back. A read-protected chip, an image larger than code flash and data outside code flash are not written, with the reason. No moving away while writing. The probe connection is not touched |
 
 A "device choice" is a time the browser's chooser is opened. A "transport choice" is a time the user is made to decide
 between USB / Serial / HID.
@@ -70,12 +71,13 @@ separately for the browser test and the hardware checks.
 | Use in other tools (P5) | The registered wiring's addresses. Finishing and handing over ends the connection and goes to Start (A24) |
 | Maintenance (P6) | The settings and memo exported to one file, and imported after the differences are shown; a memo record deleted comes back too (A26). The declarations read again. A Pico switched from USB to the boot ROM and updated, a P4 updated by DFU as the same unit (A25) |
 | Connection lost | A path closing by itself shows the reason and the way to connect again on the current screen, and connecting again returns to the same screen (A27) |
+| Write a CH32 (S4) | Reached from the start and from the make screen's CH32 card. A .bin picked, written through a fake USB ISP (8 sectors erased, verified, left into the application) and a fake rv003usb HID bootloader (a CH32V006, the application started). Nothing can be written before an image and a device are chosen (A34) |
 | Common | Nothing overflows sideways at 390 px. Changing between English and Japanese keeps the entries, the screen and the connection, and is remembered. No Japanese is left on any screen in English. No link on a screen leads nowhere (A29) |
 
 On the screens but not yet run in the virtual probe tests: USB re-enumeration and permission for P4 and S3 (A31, A32),
 the SWD connection check (including the RP2040's multidrop; the virtual probe has no SWD profile), and the USB paths
-with save and restart (the profile does not declare usb.transports). The browser's writing, DFU and boot ROM handling
-themselves are fakes in the tests and are checked separately on hardware.
+with save and restart (the profile does not declare usb.transports). The browser's writing, DFU, boot ROM and CH32 bootloader
+handling themselves are fakes in the tests and are checked separately on hardware.
 The connection check identifies the target only as far as showing the value that answered (RISC-V's DMSTATUS or SWD's
 DPIDR).
 
