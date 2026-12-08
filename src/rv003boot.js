@@ -246,11 +246,12 @@ export class Rv003Boot {
   async runApp() { await this.commit(hidBootReport(STUB.runApp, []), true); }
 }
 
-/** A receiveFeatureReport answer as 128 bytes with the report ID first (browsers differ on whether the ID is kept).
+/** A receiveFeatureReport answer laid out as 128 bytes with the report ID's place first, as hidapi gives it: 128 bytes
+ * are taken as they are (the bootloader puts its scratchpad's first byte there, not 0xAA), 127 as the bytes after the ID.
  * @param {DataView} v */
 function withId(v) {
   const b = new Uint8Array(v.buffer, v.byteOffset, v.byteLength);
-  if (b.length >= REPORT_SIZE && b[0] === HID_BOOT_REPORT_ID) return b.slice(0, REPORT_SIZE);
+  if (b.length >= REPORT_SIZE) return b.slice(0, REPORT_SIZE);
   const out = new Uint8Array(REPORT_SIZE);
   out[0] = HID_BOOT_REPORT_ID; out.set(b.subarray(0, REPORT_SIZE - 1), 1);
   return out;

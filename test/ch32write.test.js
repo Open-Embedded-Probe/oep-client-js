@@ -220,7 +220,7 @@ function fakeHidBoot({ chipId = 0x00620620, idAt = 0x1ffff704, flash = 63488, pa
     },
     async receiveFeatureReport(/** @type {number} */ id) {
       assert.equal(id, 0xaa);
-      const out = idInAnswer ? answer : answer.subarray(1);
+      const out = idInAnswer ? Uint8Array.of(0xff, ...answer.subarray(1)) : answer.subarray(1);   // the real bootloader: 0xFF where the ID goes
       return new DataView(out.slice().buffer);
     },
   };
