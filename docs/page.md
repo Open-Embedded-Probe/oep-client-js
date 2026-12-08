@@ -258,14 +258,15 @@ the file the user picks, not only the released firmware. The probe connection is
    - **USB HID** (WebHID): rv003usb's bootloader (`1209:b003`, the UIAPduino's `1209:b803`, or a HID whose top-level
      collection is Generic Desktop / 0xFF with feature report 0xAA). The CH32V003 and the CH32V00x family. The part, the
      page size and the code flash size come from the chip id; when it does not resolve, the chip is taken as a CH32V003.
-3. **Write**: what is erased and written, and what happens outside the image, are shown; "Start the application after
-   writing" (on by default) is chosen, and the write runs. The progress and the write log are shown. No moving away while
-   writing.
+3. **Write**: what is erased and written, and what happens outside the image, are shown; the write runs and the
+   application is started after it. There is no choice to stay in the bootloader (the factory ISP left without a start
+   refuses the next session and starts the application by itself about 10 s later). The progress and the write log are
+   shown. No moving away while writing.
    - USB ISP: the image's 1 KiB sectors (8 at least) are erased, the image padded with 0xFF to 256 bytes is written, the
-     bootloader verifies the whole of it, and the bootloader is left (reset into the application when chosen). Past the
+     bootloader verifies the whole of it, and the bootloader is left with a reset into the application. Past the
      erased sectors, flash is left as it is.
    - USB HID: page by page, the pages that differ from the image are erased and written, then read back; a page that
-     differs is written again, twice at most. Outside the image, flash is left as it is.
+     differs is written again, twice at most. Outside the image, flash is left as it is. Then the application is started.
    - After the write (or a failure) the device is closed; for another write it is chosen again. A failure says that the
      chip is still in its bootloader and can be chosen and written again.
 

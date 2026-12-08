@@ -413,9 +413,12 @@ export async function chooseCh32(route) {
     return { route, handle: boot, chip: target.part ?? t('CH32V003 (chip id not known)', 'CH32V003（chip id から決まらない）'), chipId: null, flash: target.flash, bootloader: `rv003usb (${(device.vendorId ?? 0).toString(16).padStart(4, '0')}:${(device.productId ?? 0).toString(16).padStart(4, '0')})`, readProtected: null };
   } catch (error) { await boot.close(); throw error; }
 }
-/** Write the image through the chosen bootloader; the device is closed afterwards (written or not).
- * @param {any} chosen @param {Uint8Array} image @param {{ run: boolean, onProgress: (done: number, total: number, text: string) => void, log: (line: string) => void }} opts */
-export async function writeCh32(chosen, image, { run, onProgress, log }) {
+/** Write the image through the chosen bootloader, then start the application (the factory ISP left without it starts the
+ * application by itself about 10 s later and refuses a new session meanwhile, so there is no staying in the bootloader);
+ * the device is closed afterwards (written or not).
+ * @param {any} chosen @param {Uint8Array} image @param {{ onProgress: (done: number, total: number, text: string) => void, log: (line: string) => void }} opts */
+export async function writeCh32(chosen, image, { onProgress, log }) {
+  const run = true;
   try {
     if (chosen.route === 'isp') {
       const phase = { erase: t('Erasing', '消去'), program: t('Writing', '書き込み'), verify: t('Verifying', '照合') };

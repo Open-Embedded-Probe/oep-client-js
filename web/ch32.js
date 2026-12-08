@@ -1,11 +1,11 @@
 // Writing a CH32 over USB through the chip's own bootloader (S4, page.md §8): the factory USB ISP (WebUSB) or the
 // rv003usb HID bootloader (WebHID). Any code-flash image the user picks (.bin, Intel HEX, ELF); no probe is involved.
-import { el, p, actions, note, panel, heading, keyValues, field, checkbox, badge } from './ui.js';
+import { el, p, actions, note, panel, heading, keyValues, field, badge } from './ui.js';
 import { state, render, action, button } from './core.js';
 import * as D from './device.js';
 import { t } from './i18n.js';
 
-const fresh = () => ({ route: 'isp', file: null, image: null, imageError: '', chosen: null, run: true, phase: 'idle', progress: { done: 0, total: 1, text: '' }, log: [], result: null });
+const fresh = () => ({ route: 'isp', file: null, image: null, imageError: '', chosen: null, phase: 'idle', progress: { done: 0, total: 1, text: '' }, log: [], result: null });
 
 /** The routes: what each bootloader is, which chips, and how the chip enters it. */
 function routes() {
@@ -52,7 +52,6 @@ export function writeScreen() {
     panel(el('h2', {}, t('3. Write', '3. 書く')),
       keyValues([[t('Erased and written', '消して書く範囲'), w.route === 'isp' ? t('The image\'s 1 KiB sectors from the start of code flash (8 KiB at least); then every chunk is verified by the bootloader.', 'コード flash の先頭から、イメージの 1 KiB の sector（最低 8 KiB）。そのあとブートローダが全体を照合します。') : t('Only the pages that differ from the image, each read back after writing.', 'イメージと違うページだけ。書いたページは読み戻して確かめます。')],
         [t('Outside the image', 'イメージの外'), w.route === 'isp' ? t('Left as it is past the erased sectors.', '消した sector より後ろはそのまま。') : t('Left as it is.', 'そのまま。')]]),
-      checkbox(t('Start the application after writing', '書いたあとアプリを起動する'), w.run, (v) => { w.run = v; }, { id: 'ch32-run', disabled: writing }),
       note(t('While writing, do not unplug the cable or close this tab.', '書き込み中はケーブルを抜かず、このタブを閉じないでください。')),
       actions(action(t('Write to the CH32', 'CH32 に書く'), () => startWrite(w), 'primary', { id: 'ch32-write', disabled: !w.image || !w.chosen || w.chosen.readProtected || !fits || writing })),
       w.phase !== 'idle' || w.log.length ? [
@@ -75,9 +74,9 @@ async function startWrite(w) {
   const chosen = w.chosen;
   w.chosen = null;                      // the device is closed after the write either way: choose it again for another
   try {
-    const r = await D.writeCh32(chosen, w.image, { run: w.run, onProgress, log });
+    const r = await D.writeCh32(chosen, w.image, { onProgress, log });
     w.phase = 'done';
-    w.result = r.running ? t(`${r.bytes} bytes written and checked. The application is starting.`, `${r.bytes} bytes を書いて確かめました。アプリが起動します。`) : t(`${r.bytes} bytes written and checked. The chip stays in its bootloader.`, `${r.bytes} bytes を書いて確かめました。チップはブートローダのままです。`);
+    w.result = t(`${r.bytes} bytes written and checked. The application is starting.`, `${r.bytes} bytes を書いて確かめました。アプリが起動します。`);
     w.progress = { done: w.progress.total, total: w.progress.total, text: w.result };
   } catch (error) {
     w.phase = 'failed';

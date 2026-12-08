@@ -184,7 +184,9 @@ export class WchIsp {
   }
 
   /** Leave the bootloader; with `run`, reset into the application. The bootloader resets only once its answer has been
-   * read (about 200 ms later on a CH32X035), so the answer is read, best effort (it can race the reset). @param {boolean} run */
+   * read (about 200 ms later on a CH32X035), so the answer is read, best effort (it can race the reset). Without `run`, a
+   * CH32X035 (bootloader 2.60) stalls the next session and starts the application by itself about 10 s later; a
+   * bootloader never sent End stays (a failed write can be done again). @param {boolean} run */
   async end(run) {
     await this.send(Uint8Array.of(CMD.end, 0x01, 0x00, run ? 1 : 0));
     try { await this.recv(500); } catch { /* the reset won the race */ }
