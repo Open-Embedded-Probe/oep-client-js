@@ -26,7 +26,7 @@ src/browser/    Web Serial、WebUSB（vendor bulk、DFU、PICOBOOT）、WebHID
 src/node/       TCP（node:net）: 試験が Python の仮想ベンチにつなぐため
 web/            ページ                                      -> site/（scripts/build-site.js）-> GitHub Pages
 test/           node:test。Python の仮想ベンチと oep-spec の試験ベクタに対して
-scripts/        試験の起動、ブラウザの試験、サイトのビルド、ファームの取得、実機の HID の確認
+scripts/        試験の起動、ブラウザの試験、サイトのビルド、ファームの取得、実機の HID の確認、実機の CH32 の書き込み
 docs/           この文書、画面、試験、公開
 ```
 

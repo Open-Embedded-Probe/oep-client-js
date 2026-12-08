@@ -27,7 +27,8 @@ src/browser/    Web Serial, WebUSB (vendor bulk, DFU, PICOBOOT), WebHID
 src/node/       TCP (node:net): how the tests reach the Python virtual bench
 web/            the page                                   -> site/ (scripts/build-site.js) -> GitHub Pages
 test/           node:test, against the Python virtual bench and oep-spec's test vectors
-scripts/        the test runner, the browser test, the site build, the firmware fetch, the hardware HID check
+scripts/        the test runner, the browser test, the site build, the firmware fetch, the hardware HID check, the
+                hardware CH32 write
 docs/           this document, the screens, testing, publishing
 ```
 
