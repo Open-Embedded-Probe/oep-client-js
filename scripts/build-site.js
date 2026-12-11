@@ -1,5 +1,6 @@
 // @ts-check
 import { buildSync } from 'esbuild';
+import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,4 +29,7 @@ writeFileSync(join(site, 'THIRD-PARTY-NOTICES.txt'), 'ESP ROM programming uses e
 const cachedFirmware = join(root, '.cache/firmware');
 if (existsSync(cachedFirmware)) cpSync(cachedFirmware, join(site, 'firmware'), { recursive: true });
 writeFileSync(join(site, '.nojekyll'), '');
+// the commit the site is built from: pages.yml's daily run compares it with the published one
+const commit = process.env.GITHUB_SHA ?? execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
+writeFileSync(join(site, 'build.json'), JSON.stringify({ commit }) + '\n');
 console.log('site/ ready');

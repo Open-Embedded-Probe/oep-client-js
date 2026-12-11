@@ -19,9 +19,36 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # A daily run goes on only when there is something new: this commit or the Release the page would take differs from
+  # the published site's (build.json, firmware/firmware.json). A push or a run by hand always goes on.
+  changed:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.compare.outputs.go }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: compare
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT: ${{ github.event_name }}
+          PAGE: https://open-embedded-probe.github.io/oep-client-js
+        run: |
+          if [ "$EVENT" != schedule ]; then echo go=true >> "$GITHUB_OUTPUT"; exit 0; fi
+          release=$(node scripts/fetch-firmware.js --release-only)
+          published_release=$(curl -fsS "$PAGE/firmware/firmware.json" | jq -r .release || true)
+          published_commit=$(curl -fsS "$PAGE/build.json" | jq -r .commit || true)
+          echo "commit $GITHUB_SHA (published: $published_commit), Release $release (published: $published_release)"
+          if [ "$release" = "$published_release" ] && [ "$GITHUB_SHA" = "$published_commit" ]; then
+            echo go=false >> "$GITHUB_OUTPUT"; echo 'nothing new: not rebuilt'
+          else
+            echo go=true >> "$GITHUB_OUTPUT"
+          fi
+
   # built and deployed in separate jobs, as GitHub's Pages starter does: deploy-pages in the job that uploaded the
   # artifact has at times found none for the run ("No artifacts named github-pages"), though the upload had succeeded
   build:
+    needs: changed
+    if: needs.changed.outputs.go == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

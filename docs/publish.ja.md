@@ -4,7 +4,7 @@
 
 保守する人向けの文書です。このリポジトリのものは npm に出しません（`package.json` は `private`）。利用者に届くのは、GitHub Pages の
 OEP Probe Tool だけです。`main` に push すると `pages.yml` がサイトを作り直して公開し、毎日 1 回、最新の oep-probe-arduino の Release の
-ファームを取り込むためにも作り直します。
+ファームを取り込むためにも作り直します（その Release かコミットが公開中のサイトと違うときだけ）。
 
 ## push の前に見ること
 
@@ -39,4 +39,4 @@ npm の版ではありません。
 
 - `ci.yml`: `main` への push と pull request で、固定した仮想ベンチを入れて、試験と型のチェック、ブラウザの試験、サイトのビルドを
   行います。
-- `pages.yml`: `main` への push、手動の実行、毎日の定時で、サイトを作り、最新の Release のファームを取り込み、GitHub Pages に出します。
+- `pages.yml`: `main` への push、手動の実行、毎日の定時で、サイトを作り、最新の Release のファームを取り込み、GitHub Pages に出します。毎日の定時の実行は、コミットと Release が公開中のサイト（その `build.json` と `firmware/firmware.json`）と同じなら、最初で終えます。

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- (EN) The daily Pages run stops first when nothing is new: the site carries `build.json` (the commit it was built from), and the run goes on only when this commit or the Release `scripts/fetch-firmware.js --release-only` would take differs from the published site's. Pushes and runs by hand always go on.
+- (JA) 毎日の Pages の実行は、新しいものが無ければ最初で終える: サイトに `build.json`（作ったコミット）を置き、今のコミットか、`scripts/fetch-firmware.js --release-only` が選ぶ Release が公開中のサイトと違うときだけ先へ進む。push と手動の実行はいつも最後まで行う。
+
 - (EN) The Pages workflow builds and deploys in two jobs, as GitHub's Pages starter does: deploy-pages in the job that uploaded the page had at times found no artifact for the run, though the upload had succeeded.
 - (JA) Pages の workflow を、GitHub の Pages の雛形と同じく、作るジョブと出すジョブの 2 つに分けた。upload したのと同じジョブの deploy-pages が、upload は成功しているのにその実行の artifact を見つけられないことがあった。
 

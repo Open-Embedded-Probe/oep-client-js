@@ -2,7 +2,8 @@
 // The page's firmware: the latest oep-probe-arduino Release's OepProbe images, put under site/firmware/ beside the page.
 // A browser cannot fetch a Release's files itself (release-assets.githubusercontent.com sends no CORS header), so the
 // Pages deploy copies them: site/firmware/firmware.json (the Release's firmware-<version>.json, the OepProbe entries)
-// and each file it lists, its sha256 checked. GITHUB_TOKEN, when set, lifts the API's rate limit.
+// and each file it lists, its sha256 checked. GITHUB_TOKEN, when set, lifts the API's rate limit. With --release-only it
+// prints the Release it would take and fetches nothing (pages.yml: a daily run with nothing new stops there).
 import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,6 +28,10 @@ const releases = (await (await get(`https://api.github.com/repos/${REPO}/release
 const hasListing = (/** @type {any} */ r) => r.assets.some((/** @type {any} */ a) => /^firmware-.+\.json$/.test(a.name));
 const release = releases.find(hasListing);
 if (!release) throw new Error(`${REPO}: no Release with a firmware-<version>.json among the latest ${releases.length}`);
+if (process.argv.includes('--release-only')) {
+  console.log(release.tag_name);
+  process.exit(0);
+}
 if (release !== releases[0]) console.warn(`${REPO} ${releases[0].tag_name} has no firmware-<version>.json yet (still uploading?): using ${release.tag_name}`);
 const assets = new Map(release.assets.map((/** @type {any} */ a) => [a.name, a]));
 const listing = /** @type {string} */ ([...assets.keys()].find((n) => /^firmware-.+\.json$/.test(n)));
