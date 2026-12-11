@@ -3,8 +3,8 @@
 English | [日本語](publish.ja.md)
 
 For maintainers. Nothing here goes to npm (`package.json` is `private`): what reaches users is OEP Probe Tool on GitHub
-Pages. A push to `main` makes `pages.yml` build and publish the site; once a day it is rebuilt to take the latest
-oep-probe-arduino Release's firmware, when that Release or the commit differs from the published site's.
+Pages. A push to `main` makes `pages.yml` build and publish the site; once a day, or by hand, it is rebuilt to take
+the latest oep-probe-arduino Release's firmware, when that Release or the commit differs from the published site's.
 
 ## Before pushing
 
@@ -42,5 +42,5 @@ page's footer shows `VERSION`. It is not an npm version.
 - `ci.yml`: on pushes to `main` and pull requests, with the pinned virtual bench: the tests and type checks, the browser
   test, the site build.
 - `pages.yml`: on pushes to `main`, by hand and daily: the site built with the latest Release's firmware and published to
-  GitHub Pages. The daily run stops first when the commit and the Release are the published site's (its `build.json` and
-  `firmware/firmware.json`).
+  GitHub Pages. The daily run and a run by hand stop first when the commit and the Release are the published site's (its
+  `build.json` and `firmware/firmware.json`); a run by hand with `force` goes on anyway.

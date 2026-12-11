@@ -39,4 +39,4 @@ npm の版ではありません。
 
 - `ci.yml`: `main` への push と pull request で、固定した仮想ベンチを入れて、試験と型のチェック、ブラウザの試験、サイトのビルドを
   行います。
-- `pages.yml`: `main` への push、手動の実行、毎日の定時で、サイトを作り、最新の Release のファームを取り込み、GitHub Pages に出します。毎日の定時の実行は、コミットと Release が公開中のサイト（その `build.json` と `firmware/firmware.json`）と同じなら、最初で終えます。
+- `pages.yml`: `main` への push、手動の実行、毎日の定時で、サイトを作り、最新の Release のファームを取り込み、GitHub Pages に出します。毎日の定時の実行と手動の実行は、コミットと Release が公開中のサイト（その `build.json` と `firmware/firmware.json`）と同じなら、最初で終えます。手動の実行で `force` を付けると、同じでも最後まで行います。

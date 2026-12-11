@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      force:
+        description: Build and deploy even when the commit and the Release are the published ones
+        type: boolean
+        default: false
   # the page serves the latest oep-probe-arduino Release's firmware: rebuilt once a day to pick a new Release up
   # (or by hand, workflow_dispatch, right after one)
   schedule:
@@ -19,8 +24,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # A daily run goes on only when there is something new: this commit or the Release the page would take differs from
-  # the published site's (build.json, firmware/firmware.json). A push or a run by hand always goes on.
+  # A daily run or a run by hand goes on only when there is something new: this commit or the Release the page would take
+  # differs from the published site's (build.json, firmware/firmware.json). A push, or a run by hand with force, always
+  # goes on.
   changed:
     runs-on: ubuntu-latest
     outputs:
@@ -31,9 +37,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           EVENT: ${{ github.event_name }}
+          FORCE: ${{ inputs.force }}
           PAGE: https://open-embedded-probe.github.io/oep-client-js
         run: |
-          if [ "$EVENT" != schedule ]; then echo go=true >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$EVENT" = push ] || [ "$FORCE" = true ]; then echo go=true >> "$GITHUB_OUTPUT"; exit 0; fi
           release=$(node scripts/fetch-firmware.js --release-only)
           published_release=$(curl -fsS "$PAGE/firmware/firmware.json" | jq -r .release || true)
           published_commit=$(curl -fsS "$PAGE/build.json" | jq -r .commit || true)
