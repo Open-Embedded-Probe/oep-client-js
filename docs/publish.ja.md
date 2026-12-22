@@ -31,8 +31,8 @@ OEP Probe Tool だけです。`main` に push すると `pages.yml` がサイト
 
 ## 区切り
 
-区切りを残したいときは、`CHANGELOG.md` の `## Unreleased` の下の変更を版の見出し（例: `## 0.1.0 — 2026-11-20`）の下へ移し、
-`src/index.js` の `VERSION` と `package.json` の `version` をそろえ、Git のタグを付けます。ページの下に `VERSION` が出ます。
+区切りを残したいときは、`CHANGELOG.md` の `## Unreleased` の下の変更を版の見出し（例: `## X.Y.Z — YYYY-MM-DD`）の下へ移し、
+`src/index.js` の `VERSION` と、`package.json`・`package-lock.json` の `version` をそろえ、Git のタグを付けます。ページの下に `VERSION` が出ます。
 npm の版ではありません。
 
 ## GitHub Actions

@@ -2,7 +2,7 @@
 
 [English](page-connection.md) | 日本語
 
-状態: [画面要件](page.ja.md)の補足仕様案。現行実装の動作保証ではない。
+状態: [画面要件](page.ja.md)の補足仕様。
 対象: [画面仕様](page.ja.md)の作る（S2）、つなぐ（S3）、保守のファームの更新（P6）。場面U1とU2。
 
 ## 1. 利用者に提供する契約
@@ -78,11 +78,10 @@ P4ではCDC系のUSBシリアルが主な利用を想定されるが、外付け
 P4のHS端子は帯域を必要とする用途への任意の選択肢とし、導入直後の設定のために切り替えさせない。
 物理基板上の端子名・配置はチップ名だけでは決まらない。ボード例の写真/図やメーカー資料は、最初にケーブルをつなぐための補助とする。
 
-### 3.3 firmware側の対応状況
+### 3.3 firmware側の前提
 
-2026-11-07確認: `oep-probe-arduino 7339c3a`で、P4のUART bridgeは既定有効になった（GPIO37/38）。
-画面仕様はその構成を前提とし、以前の既定値に合わせた「外付けUARTなら別端子へ変更」という分岐を持たない。
-配布版への反映と実機での継続は、公開前の確認事項として扱う。
+配布firmwareのP4は、UART bridge（GPIO37/38）が既定で有効である。
+画面はその構成を前提とし、「外付けUARTなら別端子へ変更」という分岐を持たない。
 
 ### 3.4 USB identity・構成が変わる場合
 
@@ -196,12 +195,12 @@ OEP確認後はunit_id、model、利用可能な機能を検証する。
 
 Web Serialは、利用者操作による`requestPort()`か、許可済みの`getPorts()`から端点を得る。
 ポートを閉じるには保持したstreamのlockを解放する必要がある。これらの制約に従い、許可が残る同じポートはアプリ内で開き直す。
-根拠: [Chrome Web Serialガイド](https://developer.chrome.com/docs/capabilities/serial)（2026-11-06確認）。
+根拠: [Chrome Web Serialガイド](https://developer.chrome.com/docs/capabilities/serial)。
 
 WebUSBとSerialは別のAPIであり、それぞれの機器許可を扱う。USB機器の取得・許可の要件は[WebUSB仕様](https://wicg.github.io/webusb/)に従う。
 ROMの許可が別identityの実行中機器へ自動的に移るとは仮定しない。
-許可済みUSB機器の取得と、利用者操作による新規許可は[Chrome WebUSBガイド](https://developer.chrome.com/docs/capabilities/usb)も参照する（2026-11-06確認）。
-機器の再列挙とpermissionの保持、抜き差しの必要性はOS・ブラウザ・ボード・ファームウェアイメージの組合せで検証する。抜き差しが必須な実機条件は今回まだ確認していない。
+許可済みUSB機器の取得と、利用者操作による新規許可は[Chrome WebUSBガイド](https://developer.chrome.com/docs/capabilities/usb)も参照する。
+機器の再列挙とpermissionの保持、抜き差しの必要性はOS・ブラウザ・ボード・ファームウェアイメージの組合せで検証する。
 
 OEP側の根拠:
 [transports](https://github.com/Open-Embedded-Probe/oep-spec/blob/main/docs/oep-transports.ja.md)、

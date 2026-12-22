@@ -34,7 +34,8 @@ the latest oep-probe-arduino Release's firmware, when that Release or the commit
 ## Marking a point
 
 To mark a point, move the entries under `## Unreleased` in `CHANGELOG.md` under a version heading (for example
-`## 0.1.0 — 2026-11-20`), set `VERSION` in `src/index.js` and `version` in `package.json` to it, and tag the commit. The
+`## X.Y.Z — YYYY-MM-DD`), set `VERSION` in `src/index.js` and `version` in `package.json` and
+`package-lock.json` to it, and tag the commit. The
 page's footer shows `VERSION`. It is not an npm version.
 
 ## GitHub Actions

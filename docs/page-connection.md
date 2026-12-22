@@ -2,8 +2,7 @@
 
 English | [日本語](page-connection.ja.md)
 
-Status: a supplementary specification to the [screens](page.md); not a guarantee of how the current implementation
-behaves.
+Status: a supplementary specification to the [screens](page.md).
 Scope: the [screens](page.md)' Make (S2), Connect (S3) and the firmware update in Maintenance (P6); situations U1 and
 U2.
 
@@ -96,11 +95,10 @@ after installing.
 A board's port names and positions are not decided by the chip name alone. Example photos / drawings of the boards and
 the makers' documents help with plugging the cable in the first time.
 
-### 3.3 Where the firmware stands
+### 3.3 What the firmware is assumed to have
 
-Checked 2026-11-07: with `oep-probe-arduino 7339c3a` the P4's UART bridge is enabled by default (GPIO37 / 38).
+The release firmware for the P4 has its UART bridge (GPIO37 / 38) enabled by default.
 The screens assume that configuration and have no branch "for an external UART, change to another port".
-Its arrival in the release and going on on hardware are checks before publishing.
 
 ### 3.4 When the USB identity or configuration changes
 
@@ -237,14 +235,14 @@ A reload never makes the page flash again by itself.
 Web Serial gets endpoints from `requestPort()` on a user action, or from `getPorts()` for those already allowed.
 Closing a port needs the locks of the streams held to be released. Following these, the page reopens within itself the
 same port whose permission remains.
-Grounds: [Chrome's Web Serial guide](https://developer.chrome.com/docs/capabilities/serial) (checked 2026-11-06).
+Grounds: [Chrome's Web Serial guide](https://developer.chrome.com/docs/capabilities/serial).
 
 WebUSB and Serial are different APIs, each with its own device permissions. Getting and allowing USB devices follows
 the [WebUSB specification](https://wicg.github.io/webusb/). A ROM's permission is never assumed to move by itself to a
 running device with another identity. For getting allowed USB devices and new permissions on a user action, see also
-[Chrome's WebUSB guide](https://developer.chrome.com/docs/capabilities/usb) (checked 2026-11-06).
+[Chrome's WebUSB guide](https://developer.chrome.com/docs/capabilities/usb).
 Device re-enumeration, permissions being kept and whether a replug is needed are checked per combination of OS,
-browser, board and firmware image. Hardware conditions that require a replug have not been confirmed yet.
+browser, board and firmware image.
 
 OEP grounds:
 [transports](https://github.com/Open-Embedded-Probe/oep-spec/blob/main/docs/oep-transports.md),

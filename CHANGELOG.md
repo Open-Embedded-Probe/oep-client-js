@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- (EN) The documents state the freeze by oep-spec's tag `v1.0.0`, so they hold before and after it, and describe the present only (no dates of checks); README names writing a CH32, and docs/testing the check on a real one. `test/vectors/SPEC_COMMIT` records the oep-spec commit the registry and vectors are copied from: e130a6b (REGISTRY_HASH changed by comments only, the numbers are the same). The tests run against oep-client-python 8524c63 (0.0.68).
+- (JA) 文書は凍結を oep-spec のタグ `v1.0.0` で書き、タグの前でも後でも正しい文にした。確認の日付をやめ、今の状態だけを書く。README に CH32 への書き込みを、docs/testing に実機での確認の仕方を足した。registry と試験ベクタの写し元の oep-spec の commit を `test/vectors/SPEC_COMMIT` に書く: e130a6b（REGISTRY_HASH はコメントの違いで変わっただけで、番号は同じ）。試験は oep-client-python 8524c63（0.0.68）に対して行う。
+
 - (EN) The daily Pages run stops first when nothing is new: the site carries `build.json` (the commit it was built from), and the run goes on only when this commit or the Release `scripts/fetch-firmware.js --release-only` would take differs from the published site's. A run by hand compares the same way, and goes on anyway with its `force` input; pushes always go on.
 - (JA) 毎日の Pages の実行は、新しいものが無ければ最初で終える: サイトに `build.json`（作ったコミット）を置き、今のコミットか、`scripts/fetch-firmware.js --release-only` が選ぶ Release が公開中のサイトと違うときだけ先へ進む。手動の実行も同じく比べ、`force` を付けると同じでも最後まで行う。push はいつも最後まで行う。
 

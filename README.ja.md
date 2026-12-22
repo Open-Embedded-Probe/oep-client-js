@@ -17,6 +17,7 @@
 4. **ターゲットへの配線を登録する**: プローブのピンの名前、相手の型番、デバッグ線の接続確認（そのピンで応答する ID）。
 5. **ほかの道具で使う**: IDE（CH32、Python のブローカー越しの RP2040）、シリアルモニタ、WireSkein、Python に、このプローブの
    アドレスと使うコマンドを渡す。
+6. **CH32 に書く**: プローブを使わず、チップ自身のブートローダ（工場出荷の USB ISP、rv003usb の HID）で、選んだイメージを書く。
 
 作業そのもの ― デバッグ、ログを読む、波形を取る、バス・信号、自動試験 ― は
 [oep-client-python](https://github.com/Open-Embedded-Probe/oep-client-python)、WireSkein、IDE が行い、このページはしません。
@@ -28,10 +29,11 @@
 
 ## 状態
 
-**OEP v1 の凍結の前です。仕様はまだ壊れることがあり、すぐに追います。** プローブのファーム
-（[oep-probe-arduino](https://github.com/Open-Embedded-Probe/oep-probe-arduino)）と oep-client-python と一緒です。実装する仕様は、
-`test/vectors` の写し元の oep-spec の commit です（`v0.x` のタグはまだ無い。oep-spec versioning §6）。隣に oep-spec の checkout が
-あれば、試験がその写しと照らし合わせます。変更の履歴は [CHANGELOG.md](CHANGELOG.md) にあります。
+OEP v1 は、oep-spec のタグ `v1.0.0` で凍結します
+（[版と安定性](https://github.com/Open-Embedded-Probe/oep-spec/blob/main/docs/versioning.ja.md)）。タグより前の仕様は壊れることがあり、
+プローブのファーム（[oep-probe-arduino](https://github.com/Open-Embedded-Probe/oep-probe-arduino)）、oep-client-python と一緒に追います。
+実装する仕様は `test/vectors/SPEC_COMMIT` の oep-spec の commit です。隣に oep-spec の checkout があれば、試験がその写しと
+照らし合わせます。変更の履歴は [CHANGELOG.md](CHANGELOG.md) にあります。
 
 ## コード
 
@@ -42,7 +44,7 @@
 | `src/node/` | TCP だけ: 試験が oep-client-python の仮想ベンチにつなぐため |
 | `web/` | ページ。GitHub Pages 向けに `site/` へビルドする |
 | `test/` | `node:test`。oep-client-python の仮想ベンチと oep-spec の試験ベクタに対して |
-| `scripts/` | 試験の起動、ブラウザの試験、サイトのビルド、ファームの取得、実機の HID の確認 |
+| `scripts/` | 試験の起動、ブラウザの試験、サイトのビルド、ファームの取得、実機の HID と CH32 の書き込みの確認 |
 
 JSDoc の型付きの JavaScript（`// @ts-check`、`tsc` で確かめる）、ES モジュール、実行時の依存なし。サイトだけが ESP の ROM への
 書き込みに固定版の esptool-js を同梱します。
@@ -64,7 +66,7 @@ npm run serve          # http://localhost:4173/ でページ
 - [設計](docs/design.ja.md): 層、経路、ページのコード、試験、registry
 - [試験](docs/testing.ja.md)
 - [ページの公開](docs/publish.ja.md)
-- OEP の仕様: [oep-spec](https://github.com/Open-Embedded-Probe/oep-spec)（凍結までは日本語の文書が正）―
+- OEP の仕様: [oep-spec](https://github.com/Open-Embedded-Probe/oep-spec) ―
   [README](https://github.com/Open-Embedded-Probe/oep-spec/blob/main/README.ja.md)、
   [core](https://github.com/Open-Embedded-Probe/oep-spec/blob/main/docs/oep-core.ja.md)、
   [適合](https://github.com/Open-Embedded-Probe/oep-spec/blob/main/docs/conformance.ja.md)

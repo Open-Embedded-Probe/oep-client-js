@@ -70,12 +70,12 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "oep-client-python", git = "https://github.com/Open-Embedded-Probe/oep-client-python?rev=f891818b9c75d448099368d86c4e33c4d7bf260b" }]
+requires-dist = [{ name = "oep-client-python", git = "https://github.com/Open-Embedded-Probe/oep-client-python?rev=8524c63cb71f6a892308b749457cde10f9add349" }]
 
 [[package]]
 name = "oep-client-python"
-version = "0.0.66"
-source = { git = "https://github.com/Open-Embedded-Probe/oep-client-python?rev=f891818b9c75d448099368d86c4e33c4d7bf260b#f891818b9c75d448099368d86c4e33c4d7bf260b" }
+version = "0.0.68"
+source = { git = "https://github.com/Open-Embedded-Probe/oep-client-python?rev=8524c63cb71f6a892308b749457cde10f9add349#8524c63cb71f6a892308b749457cde10f9add349" }
 dependencies = [
     { name = "hidapi" },
     { name = "libusb1" },

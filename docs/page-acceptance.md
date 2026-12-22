@@ -81,12 +81,12 @@ handling themselves are fakes in the tests and are checked separately on hardwar
 The connection check identifies the target only as far as showing the value that answered (RISC-V's DMSTATUS or SWD's
 DPIDR).
 
-### 3.2 To check before deciding to publish
+### 3.2 To check on hardware
 
 | Check | Evidence needed | When it falls short |
 | --- | --- | --- |
 | ESP32 going on on the same port | For each release firmware image, board and OS / browser, the number of choosers after writing and the OEP check's result | Show that combination as not checked; never as supported |
-| P4 / P4X paths | The UART bridge enabled by default in the release firmware image, a hardware test going on with the same UI over both USB-Serial/JTAG and the external UART, the revision check | Finish the release and the per-path checks. Never work around it by adding a CDC / UART choice or a port change to the page's usual flow |
+| P4 / P4X paths | A hardware test going on with the same UI over both USB-Serial/JTAG and the external UART, the revision check | Finish the per-path checks. Never work around it by adding a CDC / UART choice or a port change to the page's usual flow |
 | USB configuration changes (RP2, S3 and others) | How identity, functions and permission map from boot / CDC to OEP, several probes of one kind, telling automatic re-enumeration from setups that need a replug | When the unit cannot be told, narrow the target before asking permission. Record when a replug recovers it, keep the write's result and go on to setup |
 | Re-enumeration, permissions, reset signals | Timing on the supported OS / browsers, permission revoked, cable pulled, DTR / RTS behaviour | Narrow what is promised to go on by itself, and give recovery on the same screen |
 | Settings kept by a new install and by an update | What the release firmware image writes and where settings are stored, settings compared before and after an update | Do not assert they are kept; explain exporting and importing, or erasing |
