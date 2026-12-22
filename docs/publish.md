@@ -24,19 +24,12 @@ the latest oep-probe-arduino Release's firmware, when that Release or the commit
    - making and updating a probe (ESP32 over serial, P4/P4X by DFU, RP2040/RP2350 by PICOBOOT); writing the same version
      again is the safe test
    - HID also with `node scripts/check-hid.mjs /dev/hidrawN` ([testing](testing.md))
-4. `CHANGELOG.md`'s `## Unreleased` has the change, as an `(EN)` / `(JA)` pair.
+4. `CHANGELOG.md` has the change at its top, as an `(EN)` / `(JA)` pair.
 
 ## After publishing
 
 - Open <https://open-embedded-probe.github.io/oep-client-js/> directly: the device APIs work over HTTPS and no old cache
   is left. Repeat 3 as far as you can.
-
-## Marking a point
-
-To mark a point, move the entries under `## Unreleased` in `CHANGELOG.md` under a version heading (for example
-`## X.Y.Z — YYYY-MM-DD`), set `VERSION` in `src/index.js` and `version` in `package.json` and
-`package-lock.json` to it, and tag the commit. The
-page's footer shows `VERSION`. It is not an npm version.
 
 ## GitHub Actions
 

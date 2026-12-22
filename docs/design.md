@@ -18,7 +18,7 @@ How OEP Probe Tool and its code are laid out, what goes where and what they do n
 
 ```text
 src/            the OEP host, no environment
-  index.js        VERSION and the modules as namespaces
+  index.js        the modules as namespaces
   the rest        frames (cobs.js), messages, the link, the host, core (list, describe, plan, restart), settings and the
                   settings file, memo, dump, the debug wire's connection check (wire.js), firmware (firmware.js,
                   picoboot.js, dfu.js), CH32 bootloaders (ch32image.js, wchisp.js, rv003boot.js), registry.js
@@ -107,5 +107,4 @@ compares the copy with a sibling oep-spec checkout when there is one.
 - The spec goes on changing, and every tool takes its changes up together. The commit
   copied from is in `test/vectors/SPEC_COMMIT`. The changelog names the oep-spec commit, the
   probe firmware and the oep-client-python the tests used when they change.
-- `VERSION` (shown in the page's footer) marks a point when one is wanted ([publishing](publish.md)); there is no npm
-  version.
+- This repository has no versions and no releases: a push to `main` publishes the page ([publishing](publish.md)).

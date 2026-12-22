@@ -22,18 +22,12 @@ OEP Probe Tool だけです。`main` に push すると `pages.yml` がサイト
    - 配線の登録と接続確認、本体設定の適用と保存（変えたら元に戻す）、設定のエクスポートとインポート
    - ファームの作成・更新（ESP32 のシリアル書き込み、P4/P4X の DFU、RP2040/RP2350 の PICOBOOT）。同じ版を書き直すのが安全です
    - HID は `node scripts/check-hid.mjs /dev/hidrawN` でも確かめられます（[試験](testing.ja.md)）
-4. `CHANGELOG.md` の `## Unreleased` に、変更を `(EN)` と `(JA)` の対で書いたこと。
+4. `CHANGELOG.md` の先頭に、変更を `(EN)` と `(JA)` の対で書いたこと。
 
 ## 公開の後に見ること
 
 - <https://open-embedded-probe.github.io/oep-client-js/> を直接開き、HTTPS で機器の API が使えること、古いキャッシュが残っていない
   ことを確かめます。3 の確認を、できる範囲で繰り返します。
-
-## 区切り
-
-区切りを残したいときは、`CHANGELOG.md` の `## Unreleased` の下の変更を版の見出し（例: `## X.Y.Z — YYYY-MM-DD`）の下へ移し、
-`src/index.js` の `VERSION` と、`package.json`・`package-lock.json` の `version` をそろえ、Git のタグを付けます。ページの下に `VERSION` が出ます。
-npm の版ではありません。
 
 ## GitHub Actions
 

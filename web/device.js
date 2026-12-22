@@ -7,7 +7,6 @@ import { t } from './i18n.js';
 import { flashEsp, detectEsp } from './esp-flash.js';
 
 const usbApi = /** @type {any} */ (navigator).usb, serialApi = /** @type {any} */ (navigator).serial, hidApi = /** @type {any} */ (navigator).hid;
-export const VERSION = oep.VERSION;
 export const browser = { usb: !!usbApi && isSecureContext, serial: !!serialApi && isSecureContext, hid: !!hidApi && isSecureContext, secure: isSecureContext };
 
 /** The web page's own memo objects: which debug wire a port's swdio / swclk are (page.md §6.4). oep-if-memo §4.1: our owner name. */

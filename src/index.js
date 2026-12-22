@@ -10,9 +10,6 @@
 //   const host = await connect(transport);
 //   const items = await new settings.Settings(host).show();
 
-/** The package version (kept in step with package.json by `npm version`). */
-export const VERSION = '0.0.1';
-
 export { connect } from './open.js';
 export { Host } from './host.js';
 export { Link } from './link.js';

@@ -211,13 +211,16 @@ test('C-07: the TCP transport says it keeps its boundaries', { skip: !haveVirtua
 
 test('C-07: a resync waits 250 ms after the host\'s last write before its confirm', async () => {
   const { t, sent, at } = scripted();
+  // a write that takes 100 ms: the wait counts from its end, not its start
+  const write = t.write.bind(t);
+  let ended = 0;
+  t.write = async (data) => { await write(data); if (!ended) { await new Promise((r) => setTimeout(r, 100)); ended = performance.now(); } };
   const link = new Link(t, { timeoutMs: 300, maxFrame: 1024 });
   await link.start();
   await link.write(link.framed(new m.Request(1, 0, m.OP.keepalive).pack()));
-  const t0 = performance.now();
   await link.startResync();
   const i = sent.findIndex((r) => r.op === m.OP.confirm);
-  assert.ok(at[i] - t0 >= RESYNC_WAIT_MS - 5, `${at[i] - t0} ms`);
+  assert.ok(at[i] - ended >= RESYNC_WAIT_MS - 5, `${at[i] - ended} ms`);
   assert.equal(RESYNC_WAIT_MS, 250);
 });
 

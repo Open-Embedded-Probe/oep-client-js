@@ -359,8 +359,10 @@ export class Link {
   async write(bytes) {
     this.lastWrite = performance.now();
     const max = this.transport.maxWrite;
-    if (!max || bytes.length <= max) return this.transport.write(bytes);
-    for (let at = 0; at < bytes.length; at += max) await this.transport.write(bytes.subarray(at, at + max));
+    try {
+      if (!max || bytes.length <= max) await this.transport.write(bytes);
+      else for (let at = 0; at < bytes.length; at += max) await this.transport.write(bytes.subarray(at, at + max));
+    } finally { this.lastWrite = performance.now(); }   // the resync's wait counts from the end of a slow write
   }
 
   /**

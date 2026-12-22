@@ -23,7 +23,7 @@ function shell(content) {
       connected() && !routeNow().startsWith('/probe') ? el('a', { class: 'btn header-action', href: '#/probe' }, t('To the probe →', 'プローブへ →')) : null),
     !D.browser.secure ? note(t('Connecting devices needs HTTPS or localhost. You can still read everything here.', '機器の接続にはHTTPSかlocalhostが必要です。説明はこのまま読めます。'), 'amber') : (!D.browser.usb && !D.browser.serial) ? note(t('To connect devices, use desktop Chrome or Edge. You can still read everything in this browser.', '機器の接続には、デスクトップ版のChromeかEdgeを使ってください。説明はこのブラウザでも読めます。'), 'amber') : null,
     el('main', { id: 'content', class: 'container', tabindex: -1 }, content),
-    el('footer', { class: 'footer' }, el('span', {}, 'Open Embedded Probe', p(t('Connecting boards and development tools in a common way.', 'ボードと開発ツールを、共通の方法でつなぐ。'), 'mb0')), el('span', {}, `oep-client-js ${D.VERSION ?? ''}`), external('GitHub / OEP', 'https://github.com/Open-Embedded-Probe')),
+    el('footer', { class: 'footer' }, el('span', {}, 'Open Embedded Probe', p(t('Connecting boards and development tools in a common way.', 'ボードと開発ツールを、共通の方法でつなぐ。'), 'mb0')), el('span', {}, 'oep-client-js'), external('GitHub / OEP', 'https://github.com/Open-Embedded-Probe')),
   ];
 }
 

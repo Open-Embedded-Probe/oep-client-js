@@ -18,7 +18,7 @@ OEP Probe Tool とそのコードの構成と、何をどこに置くか、何�
 
 ```text
 src/            環境に依らない OEP の host
-  index.js        VERSION と、各モジュールの名前空間
+  index.js        各モジュールの名前空間
   ほか            フレーム（cobs.js）、メッセージ、link、host、core（list、describe、plan、restart）、設定と設定のファイル、
                   memo、dump、デバッグ線の接続確認（wire.js）、ファーム（firmware.js、picoboot.js、dfu.js）、
                   CH32 のブートローダ（ch32image.js、wchisp.js、rv003boot.js）、registry.js（生成物）
@@ -99,4 +99,4 @@ docs/           この文書、画面、試験、公開
 - 仕様は変わっていき、どの道具もその変更を一緒に追います。写し元の commit は
   `test/vectors/SPEC_COMMIT` に書きます。変更履歴には、変わったときに oep-spec の commit、プローブのファーム、
   試験に使った oep-client-python を書きます。
-- `VERSION`（ページの下に出る）は、区切りが欲しいときの印です（[ページの公開](publish.ja.md)）。npm の版はありません。
+- このリポジトリに版もリリースもありません。`main` への push で、ページが公開されます（[ページの公開](publish.ja.md)）。
