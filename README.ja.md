@@ -29,10 +29,10 @@
 
 ## 状態
 
-OEP v1 は、oep-spec のタグ `v1.0.0` で凍結します
-（[版と安定性](https://github.com/Open-Embedded-Probe/oep-spec/blob/main/docs/versioning.ja.md)）。タグより前の仕様は壊れることがあり、
+OEP v1 は、適合の試験を持つ oep-client-python の 1.0.0 のリリースで凍結します
+（[版と安定性](https://github.com/Open-Embedded-Probe/oep-spec/blob/main/docs/versioning.ja.md)）。凍結より前の仕様は壊れることがあり、
 プローブのファーム（[oep-probe-arduino](https://github.com/Open-Embedded-Probe/oep-probe-arduino)）、oep-client-python と一緒に追います。
-実装する仕様は `test/vectors/SPEC_COMMIT` の oep-spec の commit です。隣に oep-spec の checkout があれば、試験がその写しと
+仕様は oep-spec の commit で指し、ここで実装するのは `test/vectors/SPEC_COMMIT` の commit です。隣に oep-spec の checkout があれば、試験がその写しと
 照らし合わせます。変更の履歴は [CHANGELOG.md](CHANGELOG.md) にあります。
 
 ## コード

@@ -32,11 +32,11 @@ and the [acceptance criteria](docs/page-acceptance.md).
 
 ## Status
 
-OEP v1 freezes at oep-spec's tag `v1.0.0`
-([versions and stability](https://github.com/Open-Embedded-Probe/oep-spec/blob/main/docs/versioning.md)). Before the tag
+OEP v1 freezes with release 1.0.0 of oep-client-python, which holds the conformance tests
+([versions and stability](https://github.com/Open-Embedded-Probe/oep-spec/blob/main/docs/versioning.md)). Before the freeze
 the spec may break, and this follows it together with the probe firmware
-([oep-probe-arduino](https://github.com/Open-Embedded-Probe/oep-probe-arduino)) and oep-client-python. The spec this
-implements is the oep-spec commit in `test/vectors/SPEC_COMMIT`; with an oep-spec checkout beside it, the tests compare
+([oep-probe-arduino](https://github.com/Open-Embedded-Probe/oep-probe-arduino)) and oep-client-python. The spec is
+named by its oep-spec commit, and the one implemented here is in `test/vectors/SPEC_COMMIT`; with an oep-spec checkout beside it, the tests compare
 the copy with it. The history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## The code
