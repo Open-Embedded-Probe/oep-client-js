@@ -24,16 +24,14 @@
 機器を扱うにはデスクトップの Chrome か Edge と、HTTPS（か localhost）が要ります。画面は英語と日本語です（既定はブラウザの言語、
 ヘッダの選択で変えられる）。
 
-画面は [docs/page.ja.md](docs/page.ja.md) に、[接続引継ぎ](docs/page-connection.ja.md)、[受入条件](docs/page-acceptance.ja.md)
-とともに決めています。
+画面は [docs/page.ja.md](docs/page.ja.md) に、[接続引継ぎ](docs/page-connection.ja.md)とともに決めています。
 
 ## 状態
 
-OEP v1 は、適合の試験を持つ oep-client-python の 1.0.0 のリリースで凍結します
-（[版と安定性](https://github.com/Open-Embedded-Probe/oep-spec/blob/main/docs/versioning.ja.md)）。凍結より前の仕様は壊れることがあり、
-プローブのファーム（[oep-probe-arduino](https://github.com/Open-Embedded-Probe/oep-probe-arduino)）、oep-client-python と一緒に追います。
-仕様は oep-spec の commit で指し、ここで実装するのは `test/vectors/SPEC_COMMIT` の commit です。隣に oep-spec の checkout があれば、試験がその写しと
-照らし合わせます。変更の履歴は [CHANGELOG.md](CHANGELOG.md) にあります。
+OEP の仕様（[oep-spec](https://github.com/Open-Embedded-Probe/oep-spec)）は変わっていきます。ここで準拠しているのは
+`test/vectors/SPEC_COMMIT` の commit で、仕様が変われば、プローブのファーム
+（[oep-probe-arduino](https://github.com/Open-Embedded-Probe/oep-probe-arduino)）、oep-client-python と一緒に追います。隣に oep-spec の
+checkout があれば、試験がその写しと照らし合わせます。変更の履歴は [CHANGELOG.md](CHANGELOG.md) にあります。
 
 ## コード
 

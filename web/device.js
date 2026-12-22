@@ -66,7 +66,7 @@ function remember(extra = {}) {
 
 // -- connecting --
 /** Open a probe and read what it is (no board question: model, unit id and functions come from the probe, R05).
- * expected: { unitId?, models? } of the device just programmed; another probe is closed again (A08). */
+ * expected: { unitId?, models? } of the device just programmed; another probe is closed again. */
 export async function connectWith(open, expected = null) {
   if (dev.host) await disconnect();
   let h;
@@ -366,7 +366,7 @@ export async function writeInstall(target, { custom = null, onProgress = () => {
   await oep.rp2Write(target.device, image, { model: target.model, onProgress: (p) => onProgress(p.done, p.total, `${p.done} / ${p.total} bytes`) });
   return target.chip;
 }
-/** After writing: the same serial port when it stays (A04-A06), else the OEP USB device this site may already open. */
+/** After writing: the same serial port when it stays, else the OEP USB device this site may already open. */
 export async function reconnectAfterInstall(target, tries = 4) {
   let last = '';
   for (let i = 0; i < tries; i++) {
@@ -445,12 +445,19 @@ export async function updateFirmware(onProgress) {
     const d = await oep.requestUsbProbe();
     if ((d.serialNumber ?? '').toLowerCase() !== unitId.toLowerCase()) throw new Error(t('The chosen device\'s unit ID differs from the connected probe.', '選んだ機器は、接続中のプローブと個体IDが違います。'));
     await disconnect();
+    // boot ROMs all look alike (no unit id): only one that appears after this restart can be the board
+    const boots = async () => (await usbApi.getDevices()).filter((x) => x.vendorId === oep.RP2_BOOT_VID && x.productId === oep.RP2_BOOT_PID[model]);
+    const waiting = new Set(await boots());
+    const another = () => new Error(t('Another board is waiting in BOOTSEL, so the one to update cannot be told apart. Nothing was written. Unplug the other board, then rewrite this one with the installation steps.', 'BOOTSEL で待っている別のボードがあり、更新するボードを決められません。何も書いていません。別のボードを外し、導入の手順で書き直してください。'));
     if (!await oep.rp2ResetToBoot(d)) throw new Error(t('This device cannot be restarted over USB. Plug it in holding BOOTSEL and rewrite it with the installation steps.', 'この機器には USB からの再起動の機能がありません。BOOTSEL を押しながら挿し、導入の手順で書き直してください。'));
     let boot = null;
     for (let i = 0; i < 30 && !boot; i++) {
-      boot = (await usbApi.getDevices()).find((x) => x.vendorId === oep.RP2_BOOT_VID && x.productId === oep.RP2_BOOT_PID[model]);
+      const appeared = (await boots()).filter((x) => !waiting.has(x));
+      if (appeared.length > 1) throw another();
+      boot = appeared[0] ?? null;
       if (!boot) await new Promise((r) => setTimeout(r, 200));
     }
+    if (!boot && waiting.size) throw another();
     if (!boot) boot = await usbApi.requestDevice({ filters: [{ vendorId: oep.RP2_BOOT_VID, productId: oep.RP2_BOOT_PID[model] }] });
     await oep.rp2Write(boot, image, { model, onProgress: (p) => onProgress(p.done, p.total, `${p.done} / ${p.total} bytes`) });
   }

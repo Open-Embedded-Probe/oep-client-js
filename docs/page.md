@@ -2,12 +2,10 @@
 
 English | [日本語](page.ja.md)
 
-Status: the reference for the browser page (`web/`). Where the implementation and the hardware checks stand is in the
-[acceptance criteria](page-acceptance.md) §3.
+What the screens of the browser page (`web/`) are. The tests are in [testing](testing.md).
 
 - [Connection and install handoff](page-connection.md): when the page goes on from writing with the same device and
   port, the states it passes through, and recovery.
-- [Acceptance criteria](page-acceptance.md): the verdict for each situation, and what is left to check on hardware.
 - The protocol is defined by [oep-spec](https://github.com/Open-Embedded-Probe/oep-spec). This document is the web
   product's requirements and adds nothing to the OEP common specification.
 
@@ -105,8 +103,9 @@ write and start → done).
 2. **Choose the device** (`/make/prepare`): what to do first (BOOTSEL and the like), and the device to write chosen
    once. An ESP has its chip and revision read from its ROM, which decides the release image. No transport is asked
    for.
-3. **Review** (`/make/review`): the chip found, the firmware version, what is written and what happens to the settings,
-   then run.
+3. **Review** (`/make/review`): the chip found, the firmware version, what is written and what happens to the settings
+   (a release image over serial erases the saved settings and memos, a UF2 over BOOTSEL does not write their area), then
+   run.
 4. **Write and start** (`/make/writing`): one progress display from writing to confirming the start. No moving away
    while writing.
 5. **Continue** (`/make/continue`): when the write succeeded but OEP has not yet been confirmed. Nothing is written
@@ -220,7 +219,9 @@ not known (swdio / swclk can be SWD or RVSWD, and nothing is recorded) is offere
 
 - **Updating the firmware**: compared with the release, the method (DFU for P4 / P4X, the boot ROM for RP2), the advice
   to export first, the progress. After an update the same unit is chosen again on S3. classic ESP32 and CH32 are shown
-  as not updatable from this page.
+  as not updatable from this page. For an RP2
+  only the boot ROM that appears after this restart is written; with another board waiting in BOOTSEL and none
+  appearing, nothing is written.
 - **Exporting and importing the settings**: exported to one OEP settings file (oep-spec docs/oep-settings-file.md, the
   memo area in §2.4's `memo`), without secret values; torn records and records whose names are not text are left out
   and shown. Before importing, the differences are shown (a file from another unit; the values applied or cleared; the
@@ -234,7 +235,7 @@ not known (swdio / swclk can be SWD or RVSWD, and nothing is recorded) is offere
 - **Language**: English and Japanese. The browser's language by default, changed by the header's selector and
   remembered in this browser. Changing it keeps the entries, the screen and the connection.
 - **URLs**: back / forward and direct URLs work. Earlier URLs go to the new screens
-  ([acceptance criteria](page-acceptance.md) §4).
+  (§9).
 - **Narrow screens**: nothing overflows sideways at 390 px. Tabs wrap.
 - **Failures**: near the action, what was done, what could not be, and what to press next.
 - **Strings from the device**: never inserted as HTML. Secret values never go to logs or exports.
@@ -273,3 +274,17 @@ the file the user picks, not only the released firmware. The probe connection is
 Not written, with the reason: a read-protected chip (lifting the protection erases the whole flash, so this page does not
 lift it), an image larger than the chip's code flash.
 Not done on this page: lifting read protection, rewriting the option bytes, ISP over UART, reading out the chip.
+
+## 9. Earlier URLs
+
+URLs of earlier versions go to the screen that does that now.
+
+| Earlier URL | Goes to |
+| --- | --- |
+| `#/home`, `#/usecases`, `#/usecase/…`, `#/learn`, `#home`, `#help` | S1 |
+| `#/boards`, `#/install/…`, `#firmware` | S2 (`/make/…`) |
+| `#/setup`, `#/setup/…`, `#/work`, `#setup`, `#probe` | P1 |
+| `#/connections`, `#/connection/…`, `#targets`, `#target/…`, `#debug` | P2, P3 |
+| `#/settings`, `#/passthrough`, `#/fixture`, `#settings` | P4 |
+| `#/handoff`, `#tools`, `#signals`, `#signals/…` | P5 |
+| `#/maintenance`, `#storage`, `#diagnostics` | P6 |

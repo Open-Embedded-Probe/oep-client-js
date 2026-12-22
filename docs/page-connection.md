@@ -80,7 +80,6 @@ written to setup never asks what kind of port it is.
 ### 3.2 How the handoff is done
 
 The table is how implementation and checks are divided, not a list of transports for the user to choose.
-Being publishable needs the hardware checks in the [acceptance criteria](page-acceptance.md).
 
 | Device, install | Connection after writing | Done automatically | When the user is needed |
 | --- | --- | --- | --- |

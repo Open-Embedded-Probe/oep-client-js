@@ -27,17 +27,14 @@ The work itself - debugging, reading logs, capturing waveforms, buses, signals, 
 none of it. Device access needs Chrome or Edge on the desktop, over HTTPS (or localhost). The page is in English and
 Japanese (the browser's languages by default, the header's selector to change it).
 
-The screens are specified in [docs/page.md](docs/page.md), with the [connection handoff](docs/page-connection.md)
-and the [acceptance criteria](docs/page-acceptance.md).
+The screens are specified in [docs/page.md](docs/page.md), with the [connection handoff](docs/page-connection.md).
 
 ## Status
 
-OEP v1 freezes with release 1.0.0 of oep-client-python, which holds the conformance tests
-([versions and stability](https://github.com/Open-Embedded-Probe/oep-spec/blob/main/docs/versioning.md)). Before the freeze
-the spec may break, and this follows it together with the probe firmware
-([oep-probe-arduino](https://github.com/Open-Embedded-Probe/oep-probe-arduino)) and oep-client-python. The spec is
-named by its oep-spec commit, and the one implemented here is in `test/vectors/SPEC_COMMIT`; with an oep-spec checkout beside it, the tests compare
-the copy with it. The history is in [CHANGELOG.md](CHANGELOG.md).
+The OEP specification ([oep-spec](https://github.com/Open-Embedded-Probe/oep-spec)) goes on changing. This follows the
+commit in `test/vectors/SPEC_COMMIT`, and takes up changes together with the probe firmware
+([oep-probe-arduino](https://github.com/Open-Embedded-Probe/oep-probe-arduino)) and oep-client-python. With an oep-spec
+checkout beside it, the tests compare the copy with it. The history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## The code
 

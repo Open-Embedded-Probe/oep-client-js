@@ -86,7 +86,7 @@ try {
           {const original=lib.wire.Wire.prototype.attach;lib.wire.Wire.prototype.attach=function(...args){if(globalThis.__forbidTargetIO)throw Error('Unexpected attach while registering');return original.apply(this,args);};}
 
           export async function requestRp2Boot(){return {serialNumber:'boot-rom-only'};}
-          export async function rp2Write(device,image,{onProgress}){globalThis.__rpWritten=true;onProgress({done:image.length,total:image.length});}
+          export async function rp2Write(device,image,{onProgress}){globalThis.__rpWritten=true;globalThis.__rpWrittenTo=device.serialNumber;onProgress({done:image.length,total:image.length});}
           export async function getUsbProbes(){return [{productName:'OEP Probe',serialNumber:'fafe00000035'},{productName:'OEP Probe',serialNumber:'second-probe'},...(globalThis.__rpWritten?[{productName:'OEP Probe',serialNumber:'new-pico'}]:[])];}
           export async function requestUsbProbe(){return {productName:'OEP Probe',serialNumber:globalThis.__usbProbeSerial??'fafe00000035'};}
           export async function requestDfuDevice(){return {serialNumber:'FAFE00000035'};}
@@ -163,7 +163,7 @@ try {
   const noOverflow = async (what) => assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth'), false, `overflow: ${what}`);
   await send('Runtime.enable'); await send('Page.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1050, deviceScaleFactor: 1, mobile: false });
-  // The page language follows the browser's languages until one is chosen (A29): English here, then Japanese.
+  // The page language follows the browser's languages until one is chosen: English here, then Japanese.
   const userAgent = (await send('Browser.getVersion')).userAgent;
   const browserLanguage = (acceptLanguage) => send('Emulation.setUserAgentOverride', { userAgent, acceptLanguage });
   await browserLanguage('en-US,en');
@@ -172,27 +172,27 @@ try {
   assert.match(await h1(), /common probe/); assert.equal(await evaluate('document.documentElement.lang'), 'en');
   await browserLanguage('fr-FR,ja,en'); await send('Page.reload'); await delay(300);
   await until('document.querySelector("h1")'); await snapshot('01-home');
-  // The start needs no device permission (A01); making a probe is the primary action, the uses table names the tools.
+  // The start needs no device permission; making a probe is the primary action, the uses table names the tools.
   assert.match(await h1(), /共通プローブ/); assert.equal(await evaluate('document.documentElement.lang'), 'ja');
   assert.equal(await evaluate('document.querySelector("[data-start=make]").hash'), '#/make', 'creating a probe is the primary action');
   assert.equal(await evaluate('document.querySelectorAll("[data-use]").length'), 6);
-  // Old addresses land on the screen that does that now (acceptance §4).
+  // Old addresses land on the screen that does that now (page.md §9).
   for (const [from, to] of [['#help', '#/'], ['#/usecases', '#/'], ['#/install/select', '#/make'], ['#/connections', '#/probe/wiring'], ['#/handoff', '#/probe/tools']]) {
     await evaluate(`location.hash=${JSON.stringify(from)}`); await delay(120); assert.equal(await evaluate('location.hash'), to, from);
   }
-  // I01: install a classic ESP32 over serial; detection, write, the same port reopened, then I02 (A04).
+  // I01: install a classic ESP32 over serial; detection, write, the same port reopened, then I02.
   await evaluate('Object.defineProperty(navigator.serial,"requestPort",{configurable:true,value:async()=>({testPort:true})})');
   await go('/make'); await tap('[data-board=esp32]'); assert.equal(await evaluate('location.hash'), '#/make/prepare', 'the whole card goes on');
   assert.match(await h1(), /ESP32を用意する/);
   await press('書き込み先を選ぶ'); assert.match(await text(), /ESP32 — 選択済み/);
-  await follow('内容を確認する →'); assert.match(await text(), /test-esp32\.merged\.bin/);
+  await follow('内容を確認する →'); assert.match(await text(), /test-esp32\.merged\.bin/); assert.match(await text(), /設定とメモは消えます/);
   await click('このボードにOEPを導入'); await until('location.hash==="#/probe"', 20000); await ok('install');
   assert.deepEqual(await evaluate('globalThis.__flashWrite'), { address: 0, size: flashImage.length, eraseAll: false });
   assert.equal(await evaluate('globalThis.__reusedSerialPort'), true, 'the programming port is reused');
   assert.deepEqual(await evaluate('globalThis.__flashRts.slice(-2)'), [true, false], 'the chip is reset into its firmware (RTS pulsed)');
   assert.match(await text(), /OEPを導入できました/); assert.equal(await evaluate('document.querySelectorAll("[data-step]").length'), 3); await snapshot('02-installed');
   await press('接続を終了');
-  // A failed reconnection keeps the write and offers a retry without writing again (A09).
+  // A failed reconnection keeps the write and offers a retry without writing again.
   await evaluate('globalThis.__rejectSerial=true');
   await go('/make/prepare'); await press('書き込み先を選び直す'); await follow('内容を確認する →'); await click('このボードにOEPを導入');
   await until('location.hash==="#/make/continue"', 30000);
@@ -201,18 +201,27 @@ try {
   assert.equal(await evaluate('location.hash'), '#/probe'); assert.equal(await evaluate('globalThis.__flashCount'), 2, 'no second write');
   await press('接続を終了');
   // I01 for a Pico: the BOOTSEL device chosen once, the UF2 written through the boot ROM, the one new OEP device this site
-  // may open taken without another chooser (A07).
-  await evaluate(`{const boot={vendorId:0x2e8a,productId:0x0003,serialNumber:'boot'};Object.defineProperty(navigator.usb,'requestDevice',{configurable:true,value:async()=>boot});Object.defineProperty(navigator.usb,'getDevices',{configurable:true,value:async()=>globalThis.__resetToBoot?[boot]:[]});}`);
+  // may open taken without another chooser.
+  await evaluate(`{const boot={vendorId:0x2e8a,productId:0x0003,serialNumber:'boot'};Object.defineProperty(navigator.usb,'requestDevice',{configurable:true,value:async()=>boot});Object.defineProperty(navigator.usb,'getDevices',{configurable:true,value:async()=>[...(globalThis.__otherBoot?[globalThis.__otherBoot]:[]),...(globalThis.__resetToBoot&&!globalThis.__bootHidden?[boot]:[])]});}`);
   await evaluate('globalThis.__model="rp2040"');
   await go('/make'); await tap('[data-board=pico]');
   await press('書き込み先を選ぶ'); assert.match(await text(), /RP2040 — 選択済み/);
-  await follow('内容を確認する →'); assert.match(await text(), /test-pico\.uf2/);
+  await follow('内容を確認する →'); assert.match(await text(), /test-pico\.uf2/); assert.match(await text(), /設定とメモは残ります/);
   await click('このボードにOEPを導入'); await until('location.hash==="#/probe"', 20000); await ok('pico install');
   assert.equal(await evaluate('globalThis.__rpWritten'), true); assert.equal(await evaluate('globalThis.__selectedProbe'), 'new-pico', 'the new device, not one known before');
   // W06 update of the connected Pico: back to its boot ROM over USB, the UF2 written, then the same unit again.
   await evaluate('globalThis.__rpWritten=false; globalThis.__usbProbeSerial="fafe00000035"');
-  acceptDialog = true; await go('/probe/maintenance'); await press('このプローブを更新');
+  // Another Pico already waiting in BOOTSEL is never written: refused when no new boot ROM appears, passed over when one does.
+  await evaluate('globalThis.__otherBoot={vendorId:0x2e8a,productId:0x0003,serialNumber:"another"}; globalThis.__bootHidden=true');
+  acceptDialog = true; await go('/probe/maintenance'); await click('このプローブを更新');
+  await until('document.body.innerText.includes("BOOTSEL で待っている別のボード")', 20000);
+  assert.equal(await evaluate('globalThis.__rpWritten'), false, 'the other board is not written');
+  await evaluate('globalThis.__resetToBoot=false; globalThis.__bootHidden=false');
+  await go('/connect'); await press('シリアルポートを選ぶ');
+  await go('/probe/maintenance'); await press('このプローブを更新');
   assert.equal(await evaluate('globalThis.__resetToBoot && globalThis.__rpWritten'), true);
+  assert.equal(await evaluate('globalThis.__rpWrittenTo'), 'boot', 'the board just restarted, not the one waiting');
+  await evaluate('globalThis.__otherBoot=null');
   await evaluate('globalThis.__model=null'); if (await evaluate('!!document.querySelector("[data-action=disconnect]")')) await press('接続を終了');
   // W06 update of a P4 through its USB DFU: the DFU device must be the same unit (its serial is the unit id).
   await evaluate('globalThis.__model="esp32p4"'); await go('/connect'); await press('シリアルポートを選ぶ');
@@ -220,11 +229,11 @@ try {
   await evaluate('globalThis.__model=null'); if (await evaluate('!!document.querySelector("[data-action=disconnect]")')) await press('接続を終了');
   // From here the probe has a memo area (oep.probe.memo, a stand-in kept in the page): records go there, not to the browser.
   await evaluate('globalThis.__withMemo=true; globalThis.__downloads=[]; {const o=URL.createObjectURL; URL.createObjectURL=(b)=>{globalThis.__downloads.push(b); return o(b);};}');
-  // A probe tab opened before connecting comes back after connecting (A02).
+  // A probe tab opened before connecting comes back after connecting.
   await go('/probe/settings'); await tap('[data-connect=go]');
   assert.equal(await evaluate('location.hash'), '#/connect');
   await press('シリアルポートを選ぶ'); assert.equal(await evaluate('location.hash'), '#/probe/settings');
-  // W03: debug + UART wiring saved with the target absent: no scan, attach or pin assignment (A13).
+  // W03: debug + UART wiring saved with the target absent: no scan, attach or pin assignment.
   await evaluate('globalThis.__forbidTargetIO=true');
   // a new wiring starts empty; signals are added there and keep one order whatever order they come in (page.md §6.4)
   await go('/probe/wiring/new');
@@ -251,14 +260,14 @@ try {
   await go('/probe/settings'); assert.equal(await evaluate('document.querySelector("[data-next]").getAttribute("href")'), '#/probe/tools');
   for (const id of await evaluate('[...document.querySelectorAll("[data-section]")].map((a) => a.dataset.section)')) assert.ok(await evaluate(`!!document.getElementById("settings-${id}")`), `settings list → ${id}`);
   await go('/probe/wiring'); assert.match(await text(), /相手の型番なし（差し替えて使うコネクタ、または未記入）/); assert.match(await text(), /rx → GPIO/);
-  // Editing a saved port keeps its debug lines and changes the record (A14).
+  // Editing a saved port keeps its debug lines and changes the record.
   // a space around a target pin name is dropped, not refused; one inside is named in the check above Save
   await go('/probe/wiring/x035'); await pick('[data-target-pin="0-swdio"]', 'PA 13');
   assert.match(await evaluate('document.getElementById("form-error").textContent'), /swdio の相手側のピン名「PA 13」: 空白は使えません/);
   await pick('[data-target-pin="0-swdio"]', 'PA13 '); assert.equal(await evaluate('document.getElementById("form-error").textContent'), '');
   await pick('#conn-part', 'CH32X035G8U6'); await press('変更を保存');
   assert.equal(await evaluate('location.hash'), '#/probe/wiring'); assert.match(await text(), /CH32X035G8U6/); assert.match(await text(), /swclk → GPIO54/);
-  // One connection check from the editor, results not saved (A43).
+  // One connection check from the editor, results not saved.
   await go('/probe/wiring/x035'); await press('指定したピンで接続確認'); assert.match(await evaluate('document.getElementById("debug-check-0").textContent'), /応答あり: dmstatus/);
   await click('キャンセル'); await delay(100);
   // A new debug wiring: choosing the pins enables the connection check at once (no other redraw needed).
@@ -270,14 +279,14 @@ try {
   assert.equal(await evaluate('document.querySelector("[data-check=\'0\']").disabled'), false, 'the pins chosen: the check can run');
   await click('キャンセル'); await delay(100);
   // The cable pulled while a probe tab is open: the page says so at once, keeps no connected look, and connecting again
-  // comes back to the same tab (A27).
+  // comes back to the same tab.
   await go('/probe/settings'); await evaluate('globalThis.__unplug()');
   await until('document.body.textContent.includes("接続が切れました")');
   assert.equal(await evaluate('!!document.querySelector("[data-action=disconnect]")'), false, 'no connected look left');
   assert.match(await text(), /fafe00000035 との接続が切れました/);
   await tap('[data-connect=go]'); await press('シリアルポートを選ぶ');
   assert.equal(await evaluate('location.hash'), '#/probe/settings'); assert.doesNotMatch(await text(), /接続が切れました/);
-  // P4 pass-through: applied, the unsaved bar, saved there (A36); the tools tab then names the port.
+  // P4 pass-through: applied, the unsaved bar, saved there; the tools tab then names the port.
   await go('/probe/settings'); await pick('#pt-rx', 7); await press('素通し設定を適用');
   assert.equal(await evaluate('!!document.getElementById("unsaved")'), true, 'the unsaved bar shows');
   await press('保存'); assert.equal(await evaluate('!!document.getElementById("unsaved")'), false); assert.match(await text(), /今の素通し/);
@@ -285,7 +294,7 @@ try {
   // W05 idle and disable per pin: applied, then saved; the raw table shows them.
   await go('/probe/settings'); await pick('[data-idle="GPIO20"]', 'pull-up'); await press('ピンの設定を適用');
   assert.equal(await evaluate('!!document.getElementById("unsaved")'), true); await press('保存'); assert.match(await text(), /channel\.GPIO20\.idle/);
-  // W06: the settings and memo backups, a restore shown as a difference before it is applied, diagnostics (A27, A28).
+  // W06: the settings and memo backups, a restore shown as a difference before it is applied, diagnostics.
   const lastDownload = () => evaluate('globalThis.__downloads.at(-1).text()');
   const upload = (json) => evaluate(`{const i=document.querySelector('input[type=file]');const t=new DataTransfer();t.items.add(new File([${JSON.stringify(json)}],'backup.json',{type:'application/json'}));i.files=t.files;i.dispatchEvent(new Event('change',{bubbles:true}));}`);
   // one backup file holds the settings and the memo (settings file §2.4)
@@ -316,7 +325,7 @@ try {
   await press('接続を終了');
   benchPort = p4Port;
   // W07: write a CH32 over USB through its own bootloader, no probe: an image picked, the factory ISP (WebUSB) and the
-  // rv003usb HID bootloader (WebHID), each against an in-page fake with its flash in memory (A34).
+  // rv003usb HID bootloader (WebHID), each against an in-page fake with its flash in memory.
   {
     const image = Buffer.from(Array.from({ length: 3000 }, (_, i) => (i * 7 + 1) & 0xff));
     const imagePath = join(temp, 'app.bin'); await writeFile(imagePath, image);
@@ -363,13 +372,13 @@ try {
     assert.equal(await evaluate('globalThis.__hid.ran'), true, 'HID: the application started');
     await snapshot('20-ch32-write');
   }
-  // Narrow screens (A29).
+  // Narrow screens.
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   for (const r of ['/', '/make', '/connect', '/write']) { await go(r); await noOverflow(r); }
   await go('/connect'); await press('シリアルポートを選ぶ');
   for (const r of ['/probe', '/probe/wiring', '/probe/wiring/x035', '/probe/settings', '/probe/tools', '/probe/maintenance']) { await go(r); assert.ok(await h1(), r); await noOverflow(r); }
   await snapshot('04-mobile');
-  // Changing the language keeps the inputs, the route and the probe (A15), and is remembered over a reload.
+  // Changing the language keeps the inputs, the route and the probe, and is remembered over a reload.
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1050, deviceScaleFactor: 1, mobile: false });
   // Japanese text on a screen, the language selector's own name aside.
   const japanese = () => evaluate(`(()=>{const c=document.body.cloneNode(true);c.querySelectorAll('#language,script,noscript').forEach(e=>e.remove());

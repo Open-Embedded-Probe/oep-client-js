@@ -104,7 +104,7 @@ compares the copy with a sibling oep-spec checkout when there is one.
 
 ## 8. Versions and the spec
 
-- Breaking spec changes before oep-client-python's release 1.0.0 (the v1 freeze) are followed by every tool at once. The commit
+- The spec goes on changing, and every tool takes its changes up together. The commit
   copied from is in `test/vectors/SPEC_COMMIT`. The changelog names the oep-spec commit, the
   probe firmware and the oep-client-python the tests used when they change.
 - `VERSION` (shown in the page's footer) marks a point when one is wanted ([publishing](publish.md)); there is no npm

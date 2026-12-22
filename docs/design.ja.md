@@ -96,7 +96,7 @@ docs/           この文書、画面、試験、公開
 
 ## 8. 版と仕様
 
-- oep-client-python 1.0.0 のリリース（v1 の凍結）より前の、仕様を壊す変更は、どの道具も一度に追います。写し元の commit は
+- 仕様は変わっていき、どの道具もその変更を一緒に追います。写し元の commit は
   `test/vectors/SPEC_COMMIT` に書きます。変更履歴には、変わったときに oep-spec の commit、プローブのファーム、
   試験に使った oep-client-python を書きます。
 - `VERSION`（ページの下に出る）は、区切りが欲しいときの印です（[ページの公開](publish.ja.md)）。npm の版はありません。

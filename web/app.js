@@ -122,7 +122,9 @@ function install(view, query) {
     const tk = ins.target, kind = tk.method === 'serial' ? 'merged' : 'uf2', entry = b.custom ? null : D.releaseEntry(tk.model, kind);
     return installFrame(1, [heading(t('Install OEP on this board.', 'このボードにOEPを導入します。'), t('Check the detected chip and what will be written, then run it.', '検出したチップと書き込む内容を確認してから実行します。'), 'CREATE A PROBE'),
       panel(el('h2', {}, t('What will be installed', '導入内容')), keyValues([[t('Detected device', '検出した機器'), `${tk.chip}${tk.revision != null ? ` v${tk.revision}.x` : ''}`], [t('Firmware', 'ファームウェア'), b.custom ? t(`Your image ${ins.custom?.name}`, `持ち込みイメージ ${ins.custom?.name}`) : t(`OepProbe ${D.release.manifest?.version ?? ''} (${entry?.file ?? '—'})`, `OepProbe ${D.release.manifest?.version ?? ''}（${entry?.file ?? '—'}）`)],
-        [t('Written to', '書き込み先'), tk.method === 'serial' ? t('From the start of flash (only the image\'s range; no full erase)', 'flashの先頭から（イメージの範囲だけ。全消去はしません）') : t('To flash through the BOOTSEL boot ROM', 'BOOTSELのboot ROM経由でflashへ')], [t('Settings', '設定'), t('Settings outside the written range are not erased, but are not guaranteed to survive. For an update, back them up first in "Update and maintenance".', '書き込む範囲の外にある設定は消しませんが、残ることは保証しません。更新なら先に「保守」で設定をエクスポートします。')], [t('Next screen', '次の画面'), t('Check that it boots, then go on to the first setup', '起動を確認し、そのまま初期設定へ')]]),
+        [t('Written to', '書き込み先'), tk.method === 'serial' ? t('From the start of flash (only the image\'s range; no full erase)', 'flashの先頭から（イメージの範囲だけ。全消去はしません）') : t('To flash through the BOOTSEL boot ROM', 'BOOTSELのboot ROM経由でflashへ')], [t('Settings', '設定'), b.custom ? t('Settings in the range of your image are erased. If the board is already a probe, export them first in "Maintenance".', '持ち込みイメージの範囲にある設定は消えます。すでにプローブなら、先に「保守」で設定をエクスポートします。')
+          : tk.method === 'serial' ? t('Settings and memos saved in the board are erased. If it is already a probe, export them first in "Maintenance" and import them afterwards.', 'ボードに保存した設定とメモは消えます。すでにプローブなら、先に「保守」で設定をエクスポートし、後でインポートします。')
+          : t('The area settings and memos are saved in is not written, so an OEP probe\'s stay.', '設定とメモの保存領域には書かないので、OEP プローブの設定とメモは残ります。')], [t('Next screen', '次の画面'), t('Check that it boots, then go on to the first setup', '起動を確認し、そのまま初期設定へ')]]),
         note(t('While writing, do not unplug the cable or close this tab.', '書き込み中はケーブルを抜かず、このタブを閉じないでください。')),
         actions(action(t('Install OEP on this board', 'このボードにOEPを導入'), startInstall, 'primary', { id: 'start-install' }), link(t('Back', '戻る'), '/make/prepare')))]);
   }
@@ -199,7 +201,7 @@ function connectScreen() {
 function notFound() { return el('div', { class: 'page' }, heading(t('This screen does not exist.', 'この画面は見つかりません。'), t('Start again from the start page.', 'スタートからやり直してください。')), link(t('To the start', 'スタートへ'), '/', true)); }
 
 // -- router (page.md §2) --
-/** Addresses of earlier versions of this page, sent to the screen that does that now (page-acceptance.md §4). */
+/** Addresses of earlier versions of this page, sent to the screen that does that now (page.md §9). */
 const OLD = { '/home': '/', '/usecases': '/', '/boards': '/make', '/learn': '/', '/install/select': '/make', '/setup': '/probe', '/work': '/probe', '/connections': '/probe/wiring',
   '/connection/new': '/probe/wiring/new', '/passthrough': '/probe/settings', '/fixture': '/probe/settings', '/settings': '/probe/settings', '/maintenance': '/probe/maintenance', '/handoff': '/probe/tools',
   home: '/', help: '/', firmware: '/make', connect: '/connect', setup: '/probe', probe: '/probe', targets: '/probe/wiring', 'target/new': '/probe/wiring/new', debug: '/probe/wiring',

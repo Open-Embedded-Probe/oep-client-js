@@ -2,8 +2,11 @@
 
 ## Unreleased
 
-- (EN) The documents state the freeze by oep-client-python's release 1.0.0 (the spec has no tags and is named by its commit), so they hold before and after it, and describe the present only (no dates of checks); README names writing a CH32, and docs/testing the check on a real one. `test/vectors/SPEC_COMMIT` records the oep-spec commit the registry and vectors are copied from: b9478bf (REGISTRY_HASH changed by comments only, the numbers are the same). The tests run against oep-client-python 8524c63 (0.0.68).
-- (JA) 文書は凍結を oep-client-python 1.0.0 のリリースで書き（仕様にはタグを付けず、commit で指す）、その前でも後でも正しい文にした。確認の日付をやめ、今の状態だけを書く。README に CH32 への書き込みを、docs/testing に実機での確認の仕方を足した。registry と試験ベクタの写し元の oep-spec の commit を `test/vectors/SPEC_COMMIT` に書く: b9478bf（REGISTRY_HASH はコメントの違いで変わっただけで、番号は同じ）。試験は oep-client-python 8524c63（0.0.68）に対して行う。
+- (EN) Updating a Pico writes only the boot ROM that appears after its restart: another Pico already waiting in BOOTSEL could have been written instead. Installing says exactly what happens to saved settings: a release image over serial erases them (its range covers NVS), a UF2 over BOOTSEL leaves them.
+- (JA) Pico の更新は、再起動の後に現れた boot ROM にだけ書く。先に BOOTSEL で待っている別の Pico に書くおそれがあった。導入の確認画面は、保存した設定がどうなるかを正しく書く: 配布イメージのシリアル書き込みは消し（範囲に NVS を含む）、BOOTSEL の UF2 は残す。
+
+- (EN) No acceptance criteria any more (docs/page-acceptance is gone; the earlier URLs are in docs/page §9). The documents describe the present only: the spec goes on changing, and this follows the commit it names; README names writing a CH32, and docs/testing the check on a real one. `test/vectors/SPEC_COMMIT` records the oep-spec commit the registry and vectors are copied from: b9478bf (REGISTRY_HASH changed by comments only, the numbers are the same). The tests run against oep-client-python 8524c63 (0.0.68).
+- (JA) 受入条件をやめた（docs/page-acceptance を消し、旧 URL の表は docs/page §9 へ）。文書には今の状態だけを書く: 仕様は変わっていき、ここは書いてある commit に準拠する。README に CH32 への書き込みを、docs/testing に実機での確認の仕方を足した。registry と試験ベクタの写し元の oep-spec の commit を `test/vectors/SPEC_COMMIT` に書く: b9478bf（REGISTRY_HASH はコメントの違いで変わっただけで、番号は同じ）。試験は oep-client-python 8524c63（0.0.68）に対して行う。
 
 - (EN) The daily Pages run stops first when nothing is new: the site carries `build.json` (the commit it was built from), and the run goes on only when this commit or the Release `scripts/fetch-firmware.js --release-only` would take differs from the published site's. A run by hand compares the same way, and goes on anyway with its `force` input; pushes always go on.
 - (JA) 毎日の Pages の実行は、新しいものが無ければ最初で終える: サイトに `build.json`（作ったコミット）を置き、今のコミットか、`scripts/fetch-firmware.js --release-only` が選ぶ Release が公開中のサイトと違うときだけ先へ進む。手動の実行も同じく比べ、`force` を付けると同じでも最後まで行う。push はいつも最後まで行う。
