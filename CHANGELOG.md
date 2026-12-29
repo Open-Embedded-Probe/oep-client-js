@@ -2,6 +2,9 @@
 
 Newest first. There are no versions: a push to `main` publishes the page. / 新しい順。版は無く、`main` への push でページが公開される。
 
+- (EN) The registry and vectors are oep-spec 70be63d's, and the tests run against oep-client-python 1.0.0 (85409de).
+- (JA) registry と試験ベクタを oep-spec 70be63d に合わせ、試験を oep-client-python 1.0.0（85409de）に対して行う。
+
 - (EN) A resync's 250 ms wait counts from the end of this host's last write, not its start: a slow write had shortened it.
 - (JA) 立て直しの前の 250 ms は、最後の書き込みの始まりではなく終わりから数える。時間のかかる書き込みで待ちが短くなっていた。
 

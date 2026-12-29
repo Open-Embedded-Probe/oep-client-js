@@ -5,4 +5,4 @@ requires-python = ">=3.12"
 dependencies = ["oep-client-python"]
 
 [tool.uv.sources]
-oep-client-python = { git = "https://github.com/Open-Embedded-Probe/oep-client-python", rev = "8524c63cb71f6a892308b749457cde10f9add349" }
+oep-client-python = { git = "https://github.com/Open-Embedded-Probe/oep-client-python", rev = "85409de6cea8bfdb4e818dd2ee4c6b50a8ac2f40" }
