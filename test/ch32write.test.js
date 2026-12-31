@@ -263,6 +263,7 @@ test('HID: a read-protected chip and an image too large are refused before anyth
 test('HID: the chip table, the chunk mask and the report layout', () => {
   assert.deepEqual(hidBootTarget(0x00300500), { page: 64, flash: 16384, part: 'CH32V003F4P6' });
   assert.deepEqual(hidBootTarget(0x00630600), { page: 256, flash: 63488, part: 'CH32V006F8P7' });
+  assert.deepEqual(hidBootTarget(0x00700800), { page: 256, flash: 63488, part: 'CH32M007G8R6 / CH32M007G8R7' });
   assert.equal(hidBootTarget(0x12345678), null);
   for (const b of [0xff, 0x7f]) {
     const m = chunkMask(new Uint8Array(64).fill(b));

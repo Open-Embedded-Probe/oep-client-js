@@ -58,10 +58,10 @@ const STUB = {
 export const HID_BOOT_STUBS = STUB;
 
 /** The parts behind an rv003usb bootloader by chip id (masked 0xFFFFFF0F): [id, part, code flash bytes, erase page
- * bytes]. From ch32rv's target DB (ch32-device-data@200cb9b): the CH32V003 family (64-byte fast erase) and the
- * CH32V00x family (256-byte fast erase). */
+ * bytes]. Ids and sizes from ch32-device-data@f0cf9d4 (index/device_ids.csv, index/parts.csv): the CH32V003 family
+ * (64-byte fast erase) and the CH32V00x family (256-byte fast erase). */
 const PARTS = [
-  [0x00730800, 'CH32M007E8R6', 63488, 256], [0x00740800, 'CH32M007E8U7', 63488, 256], [0x00700800, 'CH32M007G8R6', 63488, 256],
+  [0x00730800, 'CH32M007E8R6', 63488, 256], [0x00740800, 'CH32M007E8U7', 63488, 256], [0x00700800, 'CH32M007G8R6', 63488, 256], [0x00700800, 'CH32M007G8R7', 63488, 256],
   [0x00220600, 'CH32V002A4M6', 16384, 256], [0x00230600, 'CH32V002D4U6', 16384, 256], [0x00200600, 'CH32V002F4P6', 16384, 256],
   [0x00210600, 'CH32V002F4U6', 16384, 256], [0x00240600, 'CH32V002J4M6', 16384, 256],
   [0x00320500, 'CH32V003A4M6', 16384, 64], [0x00300500, 'CH32V003F4P6', 16384, 64], [0x00310500, 'CH32V003F4U6', 16384, 64], [0x00330500, 'CH32V003J4M6', 16384, 64],

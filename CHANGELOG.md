@@ -2,6 +2,9 @@
 
 Newest first. There are no versions: a push to `main` publishes the page. / 新しい順。版は無く、`main` への push でページが公開される。
 
+- (EN) Writing a CH32 over USB knows the CH32M007G8R7. It has the CH32M007G8R6's chip id, so either one is shown as "CH32M007G8R6 / CH32M007G8R7"; what is written does not change. The table follows ch32-device-data f0cf9d4.
+- (JA) CH32 への USB での書き込みに CH32M007G8R7 を足した。chip id が CH32M007G8R6 と同じなので、どちらをつないでも「CH32M007G8R6 / CH32M007G8R7」と出す。書き込む内容は変わらない。表は ch32-device-data f0cf9d4 に合わせた。
+
 - (EN) The registry and vectors are oep-spec 70be63d's, and the tests run against oep-client-python 1.0.0 (85409de).
 - (JA) registry と試験ベクタを oep-spec 70be63d に合わせ、試験を oep-client-python 1.0.0（85409de）に対して行う。
 
