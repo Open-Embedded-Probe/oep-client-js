@@ -73,17 +73,26 @@ const PARTS = [
   [0x00710600, 'CH32V007E8R6', 63488, 256], [0x00710600, 'CH32V007E8R7', 63488, 256], [0x00720600, 'CH32V007K8U6', 63488, 256], [0x00720600, 'CH32V007K8U7', 63488, 256],
 ];
 
-/** @typedef {{ page: number, flash: number, part: string | null }} HidBootTarget */
+/** `part`: the part, or every part with that id ("A / B"); null when only the family is known. `family`: null when the
+ * chip gave no id at all and is taken as a CH32V003.
+ * @typedef {{ page: number, flash: number, part: string | null, family: string | null }} HidBootTarget */
 
-/** A chip that does not resolve is taken as a CH32V003 (64-byte pages, 16 KiB). */
-const V003_TARGET = Object.freeze({ page: 64, flash: 16 * 1024, part: null });
+/** A chip whose id cannot be read is taken as a CH32V003 (64-byte pages, 16 KiB). */
+const V003_TARGET = Object.freeze({ page: 64, flash: 16 * 1024, part: null, family: null });
 
-/** The target for a chip id: one part, or (several parts with the id) the family's page and their smallest flash.
+/** Where the id is: the CH32V003's own address, and the CH32V00x family's. */
+const ID_AT_V003 = 0x1ffff7c4, ID_AT_V00X = 0x1ffff704;
+
+/** The target for a chip id. The revision (bits 7:4) never counts. An id in the table gives its part or parts; one that
+ * differs from the table only in the package digit (bits 19:16) gives the family. Either way the code flash is the
+ * smallest of the parts it can be. Null: no family has this id.
  * @param {number} id @returns {HidBootTarget | null} */
 export function hidBootTarget(id) {
-  const hits = PARTS.filter((p) => p[0] === ((id & 0xffffff0f) >>> 0));
-  if (!hits.length || new Set(hits.map((p) => p[3])).size !== 1) return null;
-  return { page: /** @type {number} */ (hits[0][3]), flash: Math.min(...hits.map((p) => /** @type {number} */ (p[2]))), part: hits.map((p) => p[1]).join(' / ') };
+  const like = (/** @type {number} */ mask) => PARTS.filter((p) => ((/** @type {number} */ (p[0]) ^ id) & mask) === 0);
+  const exact = like(0xffffff0f), hits = exact.length ? exact : like(0xfff0ff0f);
+  if (!hits.length) return null;
+  return { page: /** @type {number} */ (hits[0][3]), flash: Math.min(...hits.map((p) => /** @type {number} */ (p[2]))),
+    part: exact.length ? exact.map((p) => p[1]).join(' / ') : null, family: /** @type {string} */ (hits[0][1]).slice(0, 8) };
 }
 
 /** The mask byte to XOR a chunk with on the wire: the one whose encoding needs the fewest USB stuff bits (a bit stuffed
@@ -120,8 +129,8 @@ export function hidBootReport(stub, words, data = new Uint8Array(0)) {
 }
 
 export class HidBootError extends Error {
-  /** @param {string} message @param {string} [code] */
-  constructor(message, code = 'hid-boot') { super(message); this.code = code; }
+  /** @param {string} message @param {string} [code] @param {string} [detail] what was read, for a message in the page's words */
+  constructor(message, code = 'hid-boot', detail = '') { super(message); this.code = code; this.detail = detail; }
 }
 
 /** @param {number} ms */
@@ -202,16 +211,20 @@ export class Rv003Boot {
     if (obr & 2) throw new HidBootError(`the chip is read-protected (OBR=0x${(obr >>> 0).toString(16)})`, 'protected');
   }
 
-  /** The part the bootloader runs on, from its chip id (0x1FFFF7C4 on a V003, 0x1FFFF704 on the others); a V003 when it
-   * does not resolve. @returns {Promise<HidBootTarget>} */
+  /** The chip the bootloader runs on, from its id. Each address is believed only for the family that has its id there:
+   * the other's word can be anything. An id that is there but of no known family is refused (the page size would be a
+   * guess); no id at either address is taken as a CH32V003. @returns {Promise<HidBootTarget>} */
   async target() {
-    for (const at of [0x1ffff7c4, 0x1ffff704]) {
+    /** @type {string[]} */ const unknown = [];
+    for (const at of [ID_AT_V003, ID_AT_V00X]) {
       let id;
       try { id = (await this.readWord(at)) >>> 0; } catch { continue; }
       if (id === 0 || id === 0xffffffff || id === 0xe339e339) continue;
       const t = hidBootTarget(id);
-      if (t) return t;
+      if (t && (t.family === 'CH32V003') === (at === ID_AT_V003)) return t;
+      unknown.push(`0x${id.toString(16).padStart(8, '0')} at 0x${at.toString(16)}`);
     }
+    if (unknown.length) throw new HidBootError(`not a known CH32V003 / CH32V00x chip id: ${unknown.join(', ')}`, 'unknown-chip', unknown.join(', '));
     return { ...V003_TARGET };
   }
 
@@ -264,7 +277,7 @@ function withId(v) {
  */
 export async function hidBootWrite(boot, image, { run = true, onProgress, log } = {}) {
   const target = await boot.target();
-  log?.(`HID: ${target.part ?? 'CH32V003 (chip id not resolved)'}, ${target.page}-byte pages, ${target.flash} bytes of code flash`);
+  log?.(`HID: ${target.part ?? (target.family ? `${target.family} (part not known)` : 'CH32V003 (no chip id read)')}, ${target.page}-byte pages, ${target.flash} bytes of code flash`);
   if (image.length > target.flash) throw new HidBootError(`the image is ${image.length} bytes; the chip's code flash is ${target.flash} bytes`, 'too-large');
   const page = target.page, total = Math.ceil(image.length / page);
   const padded = new Uint8Array(total * page).fill(0xff);

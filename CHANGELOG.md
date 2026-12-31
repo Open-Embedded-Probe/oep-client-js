@@ -2,6 +2,9 @@
 
 Newest first. There are no versions: a push to `main` publishes the page. / 新しい順。版は無く、`main` への push でページが公開される。
 
+- (EN) Writing a CH32 through the rv003usb bootloader settles the family from the chip id when the part is not in the table (its page size and the family's smallest code flash; the part is shown as not known), where it was taken as a CH32V003. An id of no known family is now shown and refused. Only a chip whose id cannot be read is taken as a CH32V003.
+- (JA) rv003usb のブートローダでの CH32 への書き込みは、型番が表に無ければ chip id から系列を決める（ページの大きさと、その系列で最小のコード flash。型番は不明と出す）。これまでは CH32V003 として扱っていた。どの系列でもない id は、id を出して断る。CH32V003 として扱うのは、id を読めないときだけ。
+
 - (EN) Writing a CH32 over USB knows the CH32M007G8R7. It has the CH32M007G8R6's chip id, so either one is shown as "CH32M007G8R6 / CH32M007G8R7"; what is written does not change. The table follows ch32-device-data f0cf9d4.
 - (JA) CH32 への USB での書き込みに CH32M007G8R7 を足した。chip id が CH32M007G8R6 と同じなので、どちらをつないでも「CH32M007G8R6 / CH32M007G8R7」と出す。書き込む内容は変わらない。表は ch32-device-data f0cf9d4 に合わせた。
 

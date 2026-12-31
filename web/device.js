@@ -409,8 +409,12 @@ export async function chooseCh32(route) {
   const boot = await oep.rv003boot.Rv003Boot.open(device);
   try {
     const target = await boot.target();
-    return { route, handle: boot, chip: target.part ?? t('CH32V003 (chip id not known)', 'CH32V003（chip id から決まらない）'), chipId: null, flash: target.flash, bootloader: `rv003usb (${(device.vendorId ?? 0).toString(16).padStart(4, '0')}:${(device.productId ?? 0).toString(16).padStart(4, '0')})`, readProtected: null };
-  } catch (error) { await boot.close(); throw error; }
+    return { route, handle: boot, chip: target.part ?? (target.family ? t(`${target.family} (part number not known)`, `${target.family}（型番は不明）`) : t('CH32V003 (assumed: no chip id could be read)', 'CH32V003（chip id を読めないため、そうみなす）')), chipId: null, flash: target.flash, bootloader: `rv003usb (${(device.vendorId ?? 0).toString(16).padStart(4, '0')}:${(device.productId ?? 0).toString(16).padStart(4, '0')})`, readProtected: null };
+  } catch (error) {
+    await boot.close();
+    if (error instanceof oep.rv003boot.HidBootError && error.code === 'unknown-chip') throw new Error(t(`This chip is not a CH32V003 or CH32V00x this page knows, so it is not written. Chip id: ${error.detail}`, `このページが知っている CH32V003・CH32V00x ではないため、書き込みません。chip id: ${error.detail}`));
+    throw error;
+  }
 }
 /** Write the image through the chosen bootloader, then start the application (the factory ISP left without it starts the
  * application by itself about 10 s later and refuses a new session meanwhile, so there is no staying in the bootloader);

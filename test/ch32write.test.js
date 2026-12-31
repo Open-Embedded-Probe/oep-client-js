@@ -159,8 +159,8 @@ function stubOf(r) {
 }
 
 /** An rv003usb bootloader on a WebHID-shaped device, with the flash controller's registers as the stubs use them.
- * @param {{ chipId?: number, idAt?: number, flash?: number, page?: number, flakyPages?: number[], obr?: number, idInAnswer?: boolean }} [o] */
-function fakeHidBoot({ chipId = 0x00620620, idAt = 0x1ffff704, flash = 63488, page = 256, flakyPages = [], obr = 0, idInAnswer = true } = {}) {
+ * @param {{ chipId?: number, idAt?: number, flash?: number, page?: number, flakyPages?: number[], obr?: number, idInAnswer?: boolean, also?: Record<number, number> }} [o] */
+function fakeHidBoot({ chipId = 0x00620620, idAt = 0x1ffff704, flash = 63488, page = 256, flakyPages = [], obr = 0, idInAnswer = true, also = {} } = {}) {
   const mem = new Uint8Array(flash).fill(0x00);
   const buf = new Uint8Array(page).fill(0xff);
   const regs = { ctlr: 0x8080, addr: 0, keys: 0 };
@@ -170,6 +170,7 @@ function fakeHidBoot({ chipId = 0x00620620, idAt = 0x1ffff704, flash = 63488, pa
   const word = (/** @type {Uint8Array} */ r, /** @type {number} */ at) => new DataView(r.buffer, r.byteOffset).getUint32(at, true);
   const read32 = (/** @type {number} */ a) => {
     if (a === idAt) return chipId;
+    if (a in also) return also[a];
     if (a === 0x1ffff7c4 || a === 0x1ffff704) return 0xffffffff;
     if (a === 0x40022010) return regs.ctlr;
     if (a === 0x4002200c) return 0;
@@ -260,10 +261,38 @@ test('HID: a read-protected chip and an image too large are refused before anyth
   await assert.rejects(hidBootWrite(await Rv003Boot.open(big.device), pattern(17000)), (e) => e instanceof HidBootError && e.code === 'too-large');
 });
 
+test('HID: a package digit not in the table gives the family, its page and its smallest flash', async () => {
+  const families = [
+    { id: 0x003f0510, family: 'CH32V003', page: 64, flash: 16384 },
+    { id: 0x002f0610, family: 'CH32V002', page: 256, flash: 16384 }, { id: 0x004f0610, family: 'CH32V004', page: 256, flash: 32768 },
+    { id: 0x005f0610, family: 'CH32V005', page: 256, flash: 32768 }, { id: 0x006f0610, family: 'CH32V006', page: 256, flash: 16384 },
+    { id: 0x007f0610, family: 'CH32V007', page: 256, flash: 63488 }, { id: 0x007f0810, family: 'CH32M007', page: 256, flash: 63488 },
+  ];
+  for (const { id, ...want } of families) {
+    const f = fakeHidBoot({ chipId: id, idAt: want.family === 'CH32V003' ? 0x1ffff7c4 : 0x1ffff704, flash: want.flash, page: want.page });
+    assert.deepEqual(await (await Rv003Boot.open(f.device)).target(), { ...want, part: null });
+  }
+});
+
+test('HID: an id of no known family, or at the other family\'s address, is refused before anything is erased; no id is a CH32V003', async () => {
+  for (const [chipId, idAt] of [[0x12345678, 0x1ffff704], [0x12345678, 0x1ffff7c4], [0x00310510, 0x1ffff704], [0x00620610, 0x1ffff7c4], [0x00310610, 0x1ffff7c4]]) {
+    const f = fakeHidBoot({ chipId, idAt });
+    await assert.rejects(hidBootWrite(await Rv003Boot.open(f.device), pattern(100)), (e) => e instanceof HidBootError && e.code === 'unknown-chip' && e.message.includes(chipId.toString(16)));
+    assert.equal(f.st.erases, 0);
+  }
+  for (const chipId of [0, 0xffffffff, 0xe339e339]) {
+    const f = fakeHidBoot({ chipId, idAt: 0x1ffff7c4, flash: 16384, page: 64 });
+    assert.deepEqual(await (await Rv003Boot.open(f.device)).target(), { page: 64, flash: 16384, part: null, family: null });
+  }
+  // a CH32V00x whose word at the CH32V003's address looks like a CH32V003's id, but for the low half
+  const f = fakeHidBoot({ also: { 0x1ffff7c4: 0x00312345 } });
+  assert.equal((await (await Rv003Boot.open(f.device)).target()).family, 'CH32V006');
+});
+
 test('HID: the chip table, the chunk mask and the report layout', () => {
-  assert.deepEqual(hidBootTarget(0x00300500), { page: 64, flash: 16384, part: 'CH32V003F4P6' });
-  assert.deepEqual(hidBootTarget(0x00630600), { page: 256, flash: 63488, part: 'CH32V006F8P7' });
-  assert.deepEqual(hidBootTarget(0x00700800), { page: 256, flash: 63488, part: 'CH32M007G8R6 / CH32M007G8R7' });
+  assert.deepEqual(hidBootTarget(0x00300500), { page: 64, flash: 16384, part: 'CH32V003F4P6', family: 'CH32V003' });
+  assert.deepEqual(hidBootTarget(0x00630600), { page: 256, flash: 63488, part: 'CH32V006F8P7', family: 'CH32V006' });
+  assert.deepEqual(hidBootTarget(0x00700800), { page: 256, flash: 63488, part: 'CH32M007G8R6 / CH32M007G8R7', family: 'CH32M007' });
   assert.equal(hidBootTarget(0x12345678), null);
   for (const b of [0xff, 0x7f]) {
     const m = chunkMask(new Uint8Array(64).fill(b));

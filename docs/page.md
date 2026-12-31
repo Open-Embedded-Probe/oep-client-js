@@ -258,7 +258,9 @@ the file the user picks, not only the released firmware. The probe connection is
      IAP) is refused.
    - **USB HID** (WebHID): rv003usb's bootloader (`1209:b003`, the UIAPduino's `1209:b803`, or a HID whose top-level
      collection is Generic Desktop / 0xFF with feature report 0xAA). The CH32V003 and the CH32V00x family. The part, the
-     page size and the code flash size come from the chip id; when it does not resolve, the chip is taken as a CH32V003.
+     page size and the code flash size come from the chip id. A part not in the table is settled by its family (CH32M007
+     and so on): the code flash is the family's smallest, and the part is shown as not known. An id of no known family is
+     shown and nothing is written. A chip whose id cannot be read is taken as a CH32V003.
 3. **Write**: what is erased and written, and what happens outside the image, are shown; the write runs and the
    application is started after it. There is no choice to stay in the bootloader (the factory ISP left without a start
    refuses the next session and starts the application by itself about 10 s later). The progress and the write log are
